@@ -6,7 +6,7 @@ var logger = require('morgan');
 require('./helpers/init');
 require('dotenv').config();
 const cors = require('cors')
-const getConnection = require('./newdb')
+// const getConnection = require('./newdb')
 const mysql2 = require('./database')
 const dbConfig = require('./helpers/db_config');
 const JWT = require('jsonwebtoken')
@@ -18,7 +18,7 @@ const morgan = require('morgan')
 const { addRoutes } = require('./helpers/routes')
 const { cronConnect } = require('./helpers/init_cron')
 const loggerss = require("./helpers/logger");
-const { log } = require('console');
+// const { log } = require('console');
 var app = express();
 global.appRoot = path.resolve(__dirname);
 app.use('/assest', express.static('assest'));
@@ -408,3 +408,12 @@ async function dbConnection(CompanyID) {
 async function checkIPExist(ips, ipToCheck) {
   return ips.some(item => item.ip === ipToCheck);
 }
+
+
+
+// Monitor MySQL connections every 30 seconds
+setInterval(() => {
+
+    dbConfig.monitorAllPools();
+
+}, 30000);
