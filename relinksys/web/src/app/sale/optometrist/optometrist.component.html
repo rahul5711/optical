@@ -76,16 +76,8 @@
                                                         <input matInput name="IOLPower"  [(ngModel)]="masterObject.Comprehensive.IOLPower"  #IOLPowercontrol  />
                                                     </mat-form-field>
                                                 </div>
-                                                <div class="col-xl-2 col-lg-1 col-md-6 col-6">
-                                                   
-
-                                                      <mat-form-field class="example-full-width mb-0">
-                                                                <mat-label>Diagnosis</mat-label>
-                                                                <textarea rows="1" matInput type="text" name="Diagnosis"
-                                                                    [(ngModel)]="masterObject.Comprehensive.Diagnosis"> </textarea>
-                                                            </mat-form-field>
-                                                </div>
-                                                <div class="col-xl-2 col-lg-1 col-md-6 col-6">
+                                               
+                                                <div class="col-xl-3 col-lg-1 col-md-6 col-6">
 
                                                      <mat-form-field class="example-full-width mb-0">
                                                                 <mat-label>Treatment</mat-label>
@@ -93,7 +85,7 @@
                                                                     [(ngModel)]="masterObject.Comprehensive.Treatment"> </textarea>
                                                             </mat-form-field>
                                                 </div>
-                                                <div class="col-xl-2 col-lg-1 col-md-6 col-6">
+                                                <div class="col-xl-3 col-lg-1 col-md-6 col-6">
 
                                                       <mat-form-field class="example-full-width mb-0">
                                                                 <mat-label>Operation</mat-label>
@@ -1654,26 +1646,47 @@
                                             </div>
 
                                             <div class="row pb-3">
-                                                <div class="col-xl-7 col-lg-12 col-md-12 col-12">
+                                                <div class="col-xl-4 col-lg-5 col-md-8 col-12">
                                                      <table style="width:100%">
-                                                                <tr>
-                                                                    <td> 
-                                                                        <label> CUP/DISC RATIO</label> <br> <input class="inputW" name="CUPDISCRATIO"
+                                                         <tr>
+                                                                    <td> </td>
+                                                                    <th> 	Right Eye</th>
+                                                                    <th> 	Left Eye</th>
+                                                        </tr>
+                                                         <tr>
+                                                                    <th> CUP/DISC RATIO</th>
+                                                                    <td> 	<input class="inputW" name="CUPDISCRATIO"
                                                                             [(ngModel)]="masterObject.Comprehensive.PosteriorSegment.CUPDISCRATIO"
-                                                                            #CUPDISCRATIOcontrol />
-                                                                    </td>
-                                                                    <td> 
-                                                                        <label>MACULA/FOVEA</label> <br> <input class="inputW" name="MACULAFOVEA"
+                                                                            #CUPDISCRATIOcontrol /></td>
+                                                                    <td> 	<input class="inputW" name="CUPDISCRATIOL"
+                                                                            [(ngModel)]="masterObject.Comprehensive.PosteriorSegment.CUPDISCRATIOL"
+                                                                            #CUPDISCRATIOLcontrol /></td>
+                                                        </tr>
+                                                         <tr>
+                                                                    <th> MACULA/FOVEA</th>
+                                                                    <td> 	 <input class="inputW" name="MACULAFOVEA"
                                                                             [(ngModel)]="masterObject.Comprehensive.PosteriorSegment.MACULAFOVEA"
-                                                                            #MACULAFOVEAcontrol />
-                                                                    </td>
-                                                                    <td> 
-                                                                        <label>ABNORMALITIES</label> <br> <input class="inputW" name="ABNORMALITIES"
+                                                                            #MACULAFOVEAcontrol /></td>
+                                                                    <td> 	 <input class="inputW" name="MACULAFOVEAL"
+                                                                            [(ngModel)]="masterObject.Comprehensive.PosteriorSegment.MACULAFOVEAL"
+                                                                            #MACULAFOVEALcontrol /></td>
+                                                        </tr>
+                                                         <tr>
+                                                                    <th>  ABNORMALITIES</th>
+                                                                    <td> 	<input class="inputW" name="ABNORMALITIES"
                                                                             [(ngModel)]="masterObject.Comprehensive.PosteriorSegment.ABNORMALITIES"
-                                                                            #ABNORMALITIEScontrol />
-                                                                    </td>
-                                                                </tr>
+                                                                            #ABNORMALITIEScontrol /></td>
+                                                                    <td> 	<input class="inputW" name="ABNORMALITIESL"
+                                                                            [(ngModel)]="masterObject.Comprehensive.PosteriorSegment.ABNORMALITIESL"
+                                                                            #ABNORMALITIESLcontrol /></td>
+                                                        </tr>
+                                                                
                                                      </table>
+                                                </div>
+                                                <div class="col-xl-5 col-lg-5 col-md-8 col-12 ms-auto">
+                                                            <label>Diagnosis</label> <br>
+                                                                             <textarea rows="4" matInput type="text" name="Diagnosis" style="resize: none; border: 1px solid;"
+                                                                    [(ngModel)]="masterObject.Comprehensive.Diagnosis"> </textarea>
                                                 </div>
                                             </div>
 
@@ -1766,7 +1779,14 @@
                                                         [(ngModel)]="masterObject.Comprehensive.ADVICE" #ADVICEcontrol
                                                         rows="4" style="resize: none;"></textarea><br>
 
-
+                                                   
+                                                     <mat-form-field class="example-full-width mb-0">
+                                                        <mat-label>Revisit Date</mat-label>
+                                                        <input matInput name="RevisitDate"
+                                                           type="date" [(ngModel)]="masterObject.Comprehensive.RevisitDate"
+                                                            #RevisitDatecontrol />
+                                                    </mat-form-field>
+                                                
                                                     <button *ngIf="this.masterObject.ID == null"
                                                         (click)="onSubmit('Comprehensive')" [disabled]="!f.valid"
                                                         mat-raised-button color="primary" type="button"> Save

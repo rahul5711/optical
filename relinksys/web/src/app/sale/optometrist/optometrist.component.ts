@@ -61,7 +61,7 @@ currentPowerID: number | null = null;
   masterObject: any = {
     ID: null, CustomerID: 0, CompanyID: 0,
     Comprehensive: {
-     ExaminationDate:'',  Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
+     ExaminationDate:'', RevisitDate:'',  Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
      BP:'',Sugar:'', IOLPower:'', Diagnosis:'', Treatment:'', Operation:'',
       coList: [],
       ocularHistoryList: [],
@@ -98,7 +98,7 @@ currentPowerID: number | null = null;
         REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '', RENPSPH: '', RENPCYL: '', RENPAxis: '', RENPVA: '', LENPSPH: '', LENPCYL: '', LENPAxis: '', LENPVA: '', R_Addition: '', L_Addition: '',
       },
       ColorVisionChart: {
-        ColorVisionChart: '', ColorVision: '', ColorVisionLE: '', ColorVisionBE: ''
+       ColorVision: '', ColorVisionRE: '',  ColorVisionLE: '', ColorVisionBE: ''
       },
       SlitLamp: {
         drawingImg: '', LIDLASHES_R: '', LIDLASHES_L: '', CONJUNCTIVA_R: '', CONJUNCTIVA_L: '', CORNEA_R: '', CORNEA_L: '', IRIS_R: '', IRIS_L: '',
@@ -112,7 +112,7 @@ currentPowerID: number | null = null;
       UVProtection: false, Glass: false, ProgressiveLens: false, ReadingGlasses: false, HighContrast: false,
       },
       PosteriorSegment: {
-        CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '',
+        CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '', CUPDISCRATIOL: '', MACULAFOVEAL: '', ABNORMALITIESL: '',
       },
       additionalTestList: [],
       ADVICE: ''
@@ -1368,7 +1368,7 @@ currentPowerID: number | null = null;
       this.masterObject = {
         ID: null, CustomerID: 0, CompanyID: 0,
         Comprehensive: {
-          ExaminationDate: moment().format('YYYY-MM-DD'),  Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
+          ExaminationDate: moment().format('YYYY-MM-DD'), RevisitDate:'',  Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
           coList: [],
           ocularHistoryList: [],
           systemicHistoryList: [],
@@ -1400,8 +1400,8 @@ currentPowerID: number | null = null;
             REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '', RENPSPH: '', RENPCYL: '', RENPAxis: '', RENPVA: '', LENPSPH: '', LENPCYL: '', LENPAxis: '', LENPVA: '', R_Addition: '', L_Addition: '',
           },
           ColorVisionChart: {
-            ColorVisionChart: '', ColorVision: '', ColorVisionLE: '', ColorVisionBE: ''
-          },
+       ColorVision: '', ColorVisionRE: '',  ColorVisionLE: '', ColorVisionBE: ''
+      },
           SlitLamp: {
             drawingImg: '', LIDLASHES_R: '', LIDLASHES_L: '', CONJUNCTIVA_R: '', CONJUNCTIVA_L: '', CORNEA_R: '', CORNEA_L: '', IRIS_R: '', IRIS_L: '',
             PUPIL_R: '', PUPIL_L: '', ANTERIORCHAMBER_R: '', ANTERIORCHAMBER_L: '', CRYSTALLINELENS_R: '', CRYSTALLINELENS_L: '', SCLERA_R: '', SCLERA_L: '', LACRIMALSYSTEM_R: '', LACRIMALSYSTEM_L: ''
@@ -1414,8 +1414,8 @@ currentPowerID: number | null = null;
       UVProtection: false, Glass: false, ProgressiveLens: false, ReadingGlasses: false, HighContrast: false,
       },
           PosteriorSegment: {
-            CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '',
-          },
+        CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '', CUPDISCRATIOL: '', MACULAFOVEAL: '', ABNORMALITIESL: '',
+      },
           additionalTestList: [],
           ADVICE: ''
         }
@@ -1714,7 +1714,7 @@ currentPowerID: number | null = null;
             if (Type === 'Comprehensive') {
               this.masterObject = {
                 ID: null, CustomerID: 0, CompanyID: 0,
-                Comprehensive: {
+                Comprehensive: {RevisitDate:'',
                   Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
                   coList: [],
                   ocularHistoryList: [],
@@ -1747,8 +1747,8 @@ currentPowerID: number | null = null;
                     REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '', RENPSPH: '', RENPCYL: '', RENPAxis: '', RENPVA: '', LENPSPH: '', LENPCYL: '', LENPAxis: '', LENPVA: '', R_Addition: '', L_Addition: '',
                   },
                   ColorVisionChart: {
-                    ColorVisionChart: '', ColorVision: '', ColorVisionLE: '', ColorVisionBE: ''
-                  },
+       ColorVision: '', ColorVisionRE: '',  ColorVisionLE: '', ColorVisionBE: ''
+      },
                   SlitLamp: {
                     drawingImg: '', LIDLASHES_R: '', LIDLASHES_L: '', CONJUNCTIVA_R: '', CONJUNCTIVA_L: '', CORNEA_R: '', CORNEA_L: '', IRIS_R: '', IRIS_L: '',
                     PUPIL_R: '', PUPIL_L: '', ANTERIORCHAMBER_R: '', ANTERIORCHAMBER_L: '', CRYSTALLINELENS_R: '', CRYSTALLINELENS_L: '', SCLERA_R: '', SCLERA_L: '', LACRIMALSYSTEM_R: '', LACRIMALSYSTEM_L: ''
@@ -1762,9 +1762,9 @@ currentPowerID: number | null = null;
           OfficeUser: false, BlueLightProtection: false, AntiGlare: false, LightweightLens: false, NightDrivingLens: false, Photochromic: false, OutdoorUser: false, PolarizedSunglasses: false,
       UVProtection: false, Glass: false, ProgressiveLens: false, ReadingGlasses: false, HighContrast: false,
       },
-                  PosteriorSegment: {
-                    CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '',
-                  },
+                   PosteriorSegment: {
+        CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '', CUPDISCRATIOL: '', MACULAFOVEAL: '', ABNORMALITIESL: '',
+      },
                   additionalTestList: [],
                   ADVICE: ''
                 }
