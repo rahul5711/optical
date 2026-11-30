@@ -411,9 +411,38 @@ async function checkIPExist(ips, ipToCheck) {
 
 
 
-// Monitor MySQL connections every 30 seconds
-setInterval(() => {
+const monitorTimer = setInterval(() => {
 
-    dbConfig.monitorAllPools();
+    dbConfig.monitorAllPools().catch((error) => {
+        console.error("MySQL Monitor Error:", error.message);
+    });
 
 }, 30000);
+
+
+async function shutdown(signal) {
+
+    console.log(`$DIL1 received. Closing database pools...`);
+
+    clearInterval(monitorTimer);
+
+    try {
+
+        await dbConfig.closeCompanyPools();
+
+        await mysql2.closePools();
+
+        console.log("Database shutdown completed");
+
+        process.exit(0);
+
+    } catch (error) {
+
+        console.error("Shutdown error:", error.message);
+
+        process.exit(1);
+    }
+}
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));

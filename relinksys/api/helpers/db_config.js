@@ -1,24 +1,27 @@
 
 const mysql = require("mysql2");
 const connectMainDb = require("../database");
-const chalk = require("chalk");
-
-const connected = chalk.bold.cyan;
 
 // ==========================================
 // COMPANY DATABASE POOL CACHE
 // ==========================================
 
-// One reusable pool per DBKey
+// Maps DBKey to pool creation promise
 const companyPoolCache = new Map();
 
+// Maps actual database identity to pool creation promise
+const uniqueCompanyPoolCache = new Map();
+
+// Maps database identity to its DBKeys
+const databaseDBKeyMap = new Map();
+
 // ==========================================
-// POOL CONFIGURATION
+// COMPANY DATABASE POOL OPTIONS
 // ==========================================
 
 const poolOptions = {
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: 30,
     maxIdle: 5,
     idleTimeout: 30000,
     queueLimit: 100
@@ -28,18 +31,18 @@ const poolOptions = {
 // CREATE COMPANY DATABASE POOL
 // ==========================================
 
-const createCompanyPool = (config) => {
+function createCompanyPool(config) {
 
     return mysql.createPool({
         host: config.host,
-        port: Number(config.port || 3306),
+        port: Number(config?.port || 3306),
         user: config.user,
         password: config.password,
         database: config.database,
         ...poolOptions
     }).promise();
 
-};
+}
 
 // ==========================================
 // GET DATABASE CONFIGURATION BY DBKEY
@@ -80,6 +83,22 @@ async function getDbConfig(DBkey) {
 }
 
 // ==========================================
+// DATABASE IDENTITY
+// ==========================================
+
+function getDatabaseIdentity(config) {
+
+    return JSON.stringify([
+        String(config.host).toLowerCase(),
+        Number(config?.port || 3306),
+        config.user,
+        config.password,
+        config.database
+    ]);
+
+}
+
+// ==========================================
 // GET OR CREATE COMPANY DATABASE POOL
 // ==========================================
 
@@ -91,27 +110,60 @@ async function getCompanyPool(DBkey) {
 
     const cacheKey = String(DBkey);
 
-    // Return existing pool or pending creation promise
+    // Return existing DBKey pool
     if (companyPoolCache.has(cacheKey)) {
         return companyPoolCache.get(cacheKey);
     }
 
-    // Create only one pool for this DBKey
+    let databaseIdentity;
+
+    // Create only one pool creation promise
     const poolPromise = (async () => {
 
         const config = await getDbConfig(DBkey);
 
-        const companyPool = createCompanyPool(config);
+        databaseIdentity = getDatabaseIdentity(config);
 
-        console.log(
-            connected(`Company DB Pool Created: ${cacheKey}`)
+        // Reuse existing pool if database already exists
+        if (uniqueCompanyPoolCache.has(databaseIdentity)) {
+
+            databaseDBKeyMap
+                .get(databaseIdentity)
+                .add(cacheKey);
+
+            console.log(
+                `Company DB Pool Reused: DBKey: ${cacheKey}`
+            );
+
+            return uniqueCompanyPoolCache.get(databaseIdentity);
+        }
+
+        // Create new pool
+        const newPoolPromise = Promise.resolve(
+            createCompanyPool(config)
         );
 
-        return companyPool;
+        // Cache pool by database identity
+        uniqueCompanyPoolCache.set(
+            databaseIdentity,
+            newPoolPromise
+        );
+
+        // Store DBKey for monitoring
+        databaseDBKeyMap.set(
+            databaseIdentity,
+            new Set([cacheKey])
+        );
+
+        console.log(
+            `Company DB Pool Created: DBKey: ${cacheKey}`
+        );
+
+        return newPoolPromise;
 
     })();
 
-    // Cache promise immediately to prevent duplicate pools
+    // Cache immediately to prevent duplicate pool creation
     companyPoolCache.set(cacheKey, poolPromise);
 
     try {
@@ -120,9 +172,24 @@ async function getCompanyPool(DBkey) {
 
     } catch (error) {
 
-        // Remove failed pool creation from cache
+        // Remove failed DBKey cache
         if (companyPoolCache.get(cacheKey) === poolPromise) {
             companyPoolCache.delete(cacheKey);
+        }
+
+        // Remove failed database identity cache
+        if (databaseIdentity) {
+
+            const currentPool = uniqueCompanyPoolCache.get(
+                databaseIdentity
+            );
+
+            if (currentPool) {
+
+                uniqueCompanyPoolCache.delete(databaseIdentity);
+
+                databaseDBKeyMap.delete(databaseIdentity);
+            }
         }
 
         throw error;
@@ -172,7 +239,7 @@ async function dbByCompanyID(CompanyID) {
             };
         }
 
-        // Fetch company DBKey using main pool
+        // Fetch company DBKey from main database
         const [fetchDBKey] = await connectMainDb.pool.execute(
             `SELECT ID, DBKey
              FROM company
@@ -184,7 +251,7 @@ async function dbByCompanyID(CompanyID) {
         if (!fetchDBKey.length) {
             return {
                 success: false,
-                message: "DBKey not found"
+                message: "Company not found"
             };
         }
 
@@ -221,19 +288,135 @@ async function dbByCompanyID(CompanyID) {
 function getPoolCacheInfo() {
 
     return {
-        totalCompanyPools: companyPoolCache.size,
+        totalCompanyDBKeys: companyPoolCache.size,
+
+        totalUniqueCompanyPools: uniqueCompanyPoolCache.size,
+
         DBKeys: Array.from(companyPoolCache.keys())
     };
 }
 
 // ==========================================
+// GET CONNECTION STATISTICS
+// ==========================================
+
+function getPoolStats(pool) {
+
+    const mysqlPool = pool.pool;
+
+    if (
+        !mysqlPool ||
+        !mysqlPool._allConnections ||
+        !mysqlPool._freeConnections ||
+        !mysqlPool._connectionQueue
+    ) {
+        return {
+            message: "Pool statistics unavailable"
+        };
+    }
+
+    const total = mysqlPool._allConnections.length;
+    const idle = mysqlPool._freeConnections.length;
+
+    return {
+        totalConnections: total,
+        activeConnections: total - idle,
+        idleConnections: idle,
+        queuedRequests: mysqlPool._connectionQueue.length
+    };
+}
+
+// ==========================================
+// MONITOR ALL DATABASE POOLS
+// ==========================================
+
+async function monitorAllPools() {
+
+    console.log(
+        "\n========== MYSQL CONNECTION MONITOR =========="
+    );
+
+    console.log(
+        "Time:",
+        new Date().toLocaleString()
+    );
+
+    // ======================================
+    // MAIN DATABASE
+    // ======================================
+
+    console.log("\nMAIN DATABASE");
+
+    console.table(
+        getPoolStats(connectMainDb.pool)
+    );
+
+    // ======================================
+    // OLD DATABASE
+    // ======================================
+
+    // console.log("\nOLD DATABASE");
+    // console.table(getPoolStats(connectMainDb.old_pool));
+
+    // ======================================
+    // COMPANY DATABASES
+    // ======================================
+
+    for (
+        const [databaseIdentity, poolPromise]
+        of uniqueCompanyPoolCache.entries()
+    ) {
+
+        try {
+
+            const companyPool = await poolPromise;
+
+            const DBKeys = Array.from(
+                databaseDBKeyMap.get(databaseIdentity) || []
+            );
+
+            console.log(
+                `\nCOMPANY DATABASE | DBKey: ${DBKeys.join(", ")}`
+            );
+
+            console.table(
+                getPoolStats(companyPool)
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Company DB Monitor Error:",
+                error.message
+            );
+        }
+    }
+
+    // ======================================
+    // POOL CACHE INFORMATION
+    // ======================================
+
+    console.log("\nPOOL CACHE INFORMATION");
+
+    console.table({
+        totalCompanyDBKeys: companyPoolCache.size,
+        totalUniqueCompanyPools: uniqueCompanyPoolCache.size
+    });
+
+    console.log(
+        "==============================================\n"
+    );
+}
+
+// ==========================================
 // CLOSE ALL COMPANY DATABASE POOLS
+// Call only during application shutdown
 // ==========================================
 
 async function closeCompanyPools() {
 
     const poolPromises = Array.from(
-        companyPoolCache.values()
+        uniqueCompanyPoolCache.values()
     );
 
     const results = await Promise.allSettled(
@@ -249,6 +432,7 @@ async function closeCompanyPools() {
     results.forEach((result) => {
 
         if (result.status === "rejected") {
+
             console.error(
                 "Error closing company pool:",
                 result.reason.message
@@ -259,69 +443,23 @@ async function closeCompanyPools() {
 
     companyPoolCache.clear();
 
-    console.log("All company database pools closed");
+    uniqueCompanyPoolCache.clear();
+
+    databaseDBKeyMap.clear();
+
+    console.log(
+        "All company database pools closed"
+    );
 }
 
 // ==========================================
 // EXPORT
 // ==========================================
 
-
-
-
-// ==========================================
-// MYSQL CONNECTION MONITOR
-// ==========================================
-
-function monitorAllPools() {
-
-    console.log("\n========== MYSQL CONNECTION MONITOR ==========");
-    console.log("Time:", new Date().toLocaleString());
-
-    // Monitor main database
-    const mainPool = connectMainDb.pool.pool;
-
-    console.log("\nMAIN DATABASE");
-
-    console.table({
-        totalConnections: mainPool._allConnections.length,
-        activeConnections:
-            mainPool._allConnections.length - mainPool._freeConnections.length,
-        idleConnections: mainPool._freeConnections.length,
-        queuedRequests: mainPool._connectionQueue.length
-    });
-
-    // Monitor company databases
-    for (const [DBkey, poolPromise] of companyPoolCache.entries()) {
-
-        poolPromise.then((companyPool) => {
-
-            const mysqlPool = companyPool.pool;
-
-            console.log(`\nCOMPANY DATABASE: ${DBkey}`);
-
-            console.table({
-                totalConnections: mysqlPool._allConnections.length,
-                activeConnections:
-                    mysqlPool._allConnections.length - mysqlPool._freeConnections.length,
-                idleConnections: mysqlPool._freeConnections.length,
-                queuedRequests: mysqlPool._connectionQueue.length
-            });
-
-        }).catch((error) => {
-            console.error(`Monitor error (${DBkey}):`, error.message);
-        });
-
-    }
-
-    console.log("==============================================\n");
-}
-
-
 module.exports = {
     db,
     dbByCompanyID,
     getPoolCacheInfo,
-    closeCompanyPools,
-    monitorAllPools
+    monitorAllPools,
+    closeCompanyPools
 };
