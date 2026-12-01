@@ -3481,6 +3481,12 @@ module.exports = {
                 BillFormat = printdata.CompanySetting.BillFormat;
             }
 
+
+            if (CompanyID === 535) {
+                BillFormat = printdata.mode === "Invoice"  ? "thermal print.ejs" :  "a5_invoive.ejs";
+            }
+            
+
             let fileName = "";
             const file = 'Bill' + '-' + printdata.billMaster.ID + '-' + CompanyID + ".pdf";
 

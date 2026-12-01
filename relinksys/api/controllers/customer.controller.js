@@ -1117,6 +1117,9 @@ module.exports = {
                     formatName = "customerPowerPDF.ejs"
                 }
             }
+
+           
+
             if (CompanyID === 55) {
                 if (printdata.mode === 'other') {
                     formatName = "ShriRamOther.ejs";
@@ -1137,7 +1140,10 @@ module.exports = {
                 } else {
                     formatName = "customerPowerPDF.ejs";
                 }
+            }
 
+            if (CompanyID === 516) {
+                 formatName = "tajPower.ejs"; 
             }
 
             var file = printdata.mode + "-" + 'Power' + "_" + CompanyID + "-" + customer.ID + ".pdf";
@@ -1156,7 +1162,14 @@ module.exports = {
                             "height": "1.9in",
                             "width": "3.14in",
                         };
-                    } else {
+                    }else if (formatName == 'tajPower.ejs') {
+                        options = {
+                            format: "A5",
+                            orientation: "portrait",
+                        };
+
+                    } 
+                    else {
                         options = {
                             format: "A4",
                             orientation: "portrait",
