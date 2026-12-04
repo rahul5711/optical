@@ -1204,7 +1204,7 @@ export class BillListComponent implements OnInit {
 
   isDisableds() {
     if (this.company.ID == 84 || this.company.ID == 430) {
-      const minimumPayment = this.applyPayment.PayableAmount * 0.4;
+      const minimumPayment = this.applyPayment.PayableAmount * 1;
 
       if (this.paidList?.[1]) {
         this.fortyPercentDisabled = false;

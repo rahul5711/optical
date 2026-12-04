@@ -58,6 +58,7 @@ currentPowerID: number | null = null;
    pdfLink:any = '';
      loginShop:any
      customerDate:any
+     custAge:any
   masterObject: any = {
     ID: null, CustomerID: 0, CompanyID: 0,
     Comprehensive: {
@@ -1381,7 +1382,8 @@ currentPowerID: number | null = null;
           },
           VisualAcuity: '',
           Unaided: {
-            REDPVA: '', RENPVA: '', LEDPVA: '', LENPVA: '', BEDPVA: '', BENPVA: '',
+            
+            REDPVA: '', RENPVA: '', LEDPVA: '', LENPVA: '', BEDPVA: '', BENPVA: '', BEWDPVA:'' , BEWNPVA:''
           },
           Retinoscopy: false,
           Autorefractomer: {
@@ -1602,7 +1604,8 @@ currentPowerID: number | null = null;
 
     if (Type === 'Comprehensive') {
       selectedObject = this.masterObject
-      this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/\n/g, '<br>');
+       this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/\n/g, '<br>');
+       this.masterObject.Comprehensive.Diagnosis  = this.masterObject.Comprehensive.Diagnosis .replace(/\n/g, '<br>');
       this.syncPower('Comprehensive');
 
     }
@@ -1656,16 +1659,16 @@ currentPowerID: number | null = null;
 
     let selectedObject: any;
 
-    if (Type === 'Comprehensive') {
+    if (Type == 'Comprehensive') {
       selectedObject = this.masterObject
     }
-    else if (Type === 'Binocular') {
+    else if (Type == 'Binocular') {
       selectedObject = this.masterObject2
     }
-    else if (Type === 'Contact') {
+    else if (Type == 'Contact') {
       selectedObject = this.masterObject3
     }
-    else if (Type === 'lowVision') {
+    else if (Type == 'lowVision') {
       selectedObject = this.masterObject4
     }
 
@@ -1684,19 +1687,8 @@ currentPowerID: number | null = null;
           if (res?.data?.length > 0) {
             if (Type === 'Comprehensive') {
               this.masterObject = res.data[0];
-               this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/<br\s*\/?>/g, '\n');
-               this.masterObject.Comprehensive.PDMeasure ??= { REDPD: '', LEDPD: '', RENPD: '', LENPD: '', BEPD: ''};
-               this.masterObject.Comprehensive.Exam ??={
-          OfficeUser: false, BlueLightProtection: false, AntiGlare: false, LightweightLens: false, NightDrivingLens: false, Photochromic: false, OutdoorUser: false, PolarizedSunglasses: false,
-      UVProtection: false, Glass: false, ProgressiveLens: false, ReadingGlasses: false, HighContrast: false,};
-              const savedImage = this.masterObject.Comprehensive.SlitLamp.drawingImg;
-              if (savedImage) {
-                const img = new Image();
-                img.onload = () => {
-                  this.ctx.drawImage(img, 0, 0);
-                };
-                img.src = savedImage;
-              }
+              this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/<br\s*\/?>/g, '\n');
+            this.masterObject.Comprehensive.Diagnosis = this.masterObject.Comprehensive.Diagnosis.replace(/<br\s*\/?>/g, '\n');
             } else if (Type === 'Binocular') {
               this.masterObject2 = res.data[0];
               this.masterObject2.Binocular.Advice = this.masterObject2.Binocular.Advice.replace(/<br\s*\/?>/g, '\n');
@@ -1713,62 +1705,64 @@ currentPowerID: number | null = null;
           } else {
             if (Type === 'Comprehensive') {
               this.masterObject = {
-                ID: null, CustomerID: 0, CompanyID: 0,
-                Comprehensive: {RevisitDate:'',
-                  Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
-                  coList: [],
-                  ocularHistoryList: [],
-                  systemicHistoryList: [],
-                  familySystmeicList: [],
-                  birthHistoryList: [],
-                  socialHistoryList: [],
-                  PreviousGlassPrescription: 'None',
-                  PreviousGlassPWR: {
-                    REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '',
-                  },
-                  VisualAcuity: '',
-                  Unaided: {
-                    REDPVA: '', RENPVA: '', LEDPVA: '', LENPVA: '', BEDPVA: '', BENPVA: '',
-                  },
-                  Retinoscopy: false,
-                  Autorefractomer: {
-                    REDPSPH: '', REDPCYL: '', REDPAxis: '', RE_KH: '', RE_KV: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LE_KH: '', LE_KV: ''
-                  },
-                  RetinoscopyPWR: {
-                    REDPSPH: '', REDPCYL: '', REDPAxis: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: ''
-                  },
-                  CycloplegiaPWR: {
-                    CycloplegiaDate: '', UnderCycloplegia: '', REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '',
-                  },
-                  PostMydriaticPWR: {
-                    PostMydriaticDate: '', REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '',
-                  },
-                  SubjectivePWR: {
-                    REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '', RENPSPH: '', RENPCYL: '', RENPAxis: '', RENPVA: '', LENPSPH: '', LENPCYL: '', LENPAxis: '', LENPVA: '', R_Addition: '', L_Addition: '',
-                  },
-                  ColorVisionChart: {
+                 ID: null, CustomerID: 0, CompanyID: 0,
+    Comprehensive: {
+     ExaminationDate:'', RevisitDate:'',  Reasonforvisit: '', Occupation: '', Nearworkinghours: '', BreakFrequencyduringnearwork: '',
+     BP:'',Sugar:'', IOLPower:'', Diagnosis:'', Treatment:'', Operation:'',
+      coList: [],
+      ocularHistoryList: [],
+      systemicHistoryList: [],
+      familySystmeicList: [],
+      birthHistoryList: [],
+      socialHistoryList: [],
+      SocialHistoryCheck: false,
+      PreviousGlassPrescription: 'None',
+      PreviousGlassPWR: {
+        REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', REDPAdd_R: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '', LEDPAdd_L: ''
+      },
+      VisualAcuity: '',
+      Unaided: {
+        REDPVA: '', RENPVA: '', LEDPVA: '', LENPVA: '', BEDPVA: '', BENPVA: '', BEWDPVA:'' , BEWNPVA:''
+      },
+      Retinoscopy: false,
+      Cycloplegia: false,
+      PostMydriatic: false,
+
+      Autorefractomer: {
+        REDPSPH: '', REDPCYL: '', REDPAxis: '', RE_KH: '', RE_KV: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LE_KH: '', LE_KV: ''
+      },
+      RetinoscopyPWR: {
+        REDPSPH: '', REDPCYL: '', REDPAxis: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: ''
+      },
+      CycloplegiaPWR: {
+        CycloplegiaDate: '', UnderCycloplegia: '', REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '',
+      },
+      PostMydriaticPWR: {
+        PostMydriaticDate: '', REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '',
+      },
+      SubjectivePWR: {
+        REDPSPH: '', REDPCYL: '', REDPAxis: '', REDPVA: '', LEDPSPH: '', LEDPCYL: '', LEDPAxis: '', LEDPVA: '', RENPSPH: '', RENPCYL: '', RENPAxis: '', RENPVA: '', LENPSPH: '', LENPCYL: '', LENPAxis: '', LENPVA: '', R_Addition: '', L_Addition: '',
+      },
+      ColorVisionChart: {
        ColorVision: '', ColorVisionRE: '',  ColorVisionLE: '', ColorVisionBE: ''
       },
-                  SlitLamp: {
-                    drawingImg: '', LIDLASHES_R: '', LIDLASHES_L: '', CONJUNCTIVA_R: '', CONJUNCTIVA_L: '', CORNEA_R: '', CORNEA_L: '', IRIS_R: '', IRIS_L: '',
-                    PUPIL_R: '', PUPIL_L: '', ANTERIORCHAMBER_R: '', ANTERIORCHAMBER_L: '', CRYSTALLINELENS_R: '', CRYSTALLINELENS_L: '', SCLERA_R: '', SCLERA_L: '', LACRIMALSYSTEM_R: '', LACRIMALSYSTEM_L: ''
-                  },
-                    PDMeasure: {
+      SlitLamp: {
+        drawingImg: '', LIDLASHES_R: '', LIDLASHES_L: '', CONJUNCTIVA_R: '', CONJUNCTIVA_L: '', CORNEA_R: '', CORNEA_L: '', IRIS_R: '', IRIS_L: '',
+        PUPIL_R: '', PUPIL_L: '', ANTERIORCHAMBER_R: '', ANTERIORCHAMBER_L: '', CRYSTALLINELENS_R: '', CRYSTALLINELENS_L: '', SCLERA_R: '', SCLERA_L: '', LACRIMALSYSTEM_R: '', LACRIMALSYSTEM_L: ''
+      },
+  PDMeasure: {
                     REDPD: '', LEDPD: '', RENPD: '', LENPD: '', BEPD: ''
                   },
-                    
-
-                   Exam:{
+      Exam:{
           OfficeUser: false, BlueLightProtection: false, AntiGlare: false, LightweightLens: false, NightDrivingLens: false, Photochromic: false, OutdoorUser: false, PolarizedSunglasses: false,
       UVProtection: false, Glass: false, ProgressiveLens: false, ReadingGlasses: false, HighContrast: false,
       },
-                   PosteriorSegment: {
+      PosteriorSegment: {
         CUPDISCRATIO: '', MACULAFOVEA: '', ABNORMALITIES: '', CUPDISCRATIOL: '', MACULAFOVEAL: '', ABNORMALITIESL: '',
       },
-                  additionalTestList: [],
-                  ADVICE: ''
-                }
-              }
+      additionalTestList: [],
+      ADVICE: ''
+    }}
             } else if (Type === 'Binocular') {
               this.masterObject2 = {
                 ID: null, CustomerID: 0, CompanyID: 0,
@@ -2061,7 +2055,8 @@ currentPowerID: number | null = null;
 
     if (Type === 'Comprehensive') {
       selectedObject = this.masterObject
-       this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/\n/g, '<br>');
+         this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/\n/g, '<br>');
+         this.masterObject.Comprehensive.Diagnosis = this.masterObject.Comprehensive.Diagnosis.replace(/\n/g, '<br>');
     }
     else if (Type === 'Binocular') {
       selectedObject = this.masterObject2
@@ -2215,7 +2210,7 @@ syncPower(source: 'spectacle' | 'Comprehensive') {
           this.masterObject.Comprehensive.ExaminationDate = moment().format('YYYY-MM-DD');
         }
           this.customerDate = res?.data?.[0] || {};
-          this.customerDate.Age = this.customerDate?.Age || 0
+          this.custAge = this.customerDate?.Age || 0
           
              if (res.spectacle_rx?.length > 0) {
 

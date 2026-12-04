@@ -55,7 +55,7 @@
                                                 <div class="col-xl-1 col-lg-1 col-md-6 col-6">
                                                      <mat-form-field class="example-full-width mb-0">
                                                         <mat-label>Customer Age </mat-label>
-                                                        <input matInput name="Age"  [(ngModel)]="customerDate.Age"  #Agecontrol disabled />
+                                                        <input matInput name="Age"  [(ngModel)]="custAge"  #Agecontrol disabled />
                                                     </mat-form-field>
                                                 </div>
                                                 <div class="col-xl-1 col-lg-1 col-md-6 col-6">
@@ -751,18 +751,18 @@
                                                                 BE With Glasses
                                                             </th>
                                                             <td>
-                                                                <input class="inputW" type="text" name="BEDPVA_UC"
+                                                                <input class="inputW" type="text" name="BEWDPVA_UC"
                                                                     [(ngModel)]="masterObject.Comprehensive.Unaided.BEWDPVA"
-                                                                    id="BEDPVA" list="dpvaList">
+                                                                    id="BEWDPVA" list="dpvaList">
                                                                 <datalist id="dpvaList">
                                                                     <option [value]="d.Name" *ngFor="let d of dataPVA">
                                                                         {{d.Name}} </option>
                                                                 </datalist>
                                                             </td>
                                                             <td>
-                                                                <input class="inputW" type="text" name="BENPVA_UC"
+                                                                <input class="inputW" type="text" name="BEWNPVA_UC"
                                                                     [(ngModel)]="masterObject.Comprehensive.Unaided.BEWNPVA"
-                                                                    id="BENPVA" list="dpNvaList">
+                                                                    id="BEWNPVA" list="dpNvaList">
                                                                 <datalist id="dpNvaList">
                                                                     <option [value]="d.Name" *ngFor="let d of dataPNVA">
                                                                         {{d.Name}} </option>
@@ -3103,12 +3103,12 @@
                                                             #ExaminationDatecontrol />
                                                     </mat-form-field>
                                                 </div>
-                                                <div class="col-xl-1 col-lg-1 col-md-6 col-6">
+                                                <!-- <div class="col-xl-1 col-lg-1 col-md-6 col-6">
                                                      <mat-form-field class="example-full-width mb-0">
                                                         <mat-label>Customer Age </mat-label>
                                                         <input matInput name="Age"  [(ngModel)]="customerDate.Age"  #Agecontrol disabled />
                                                     </mat-form-field>
-                                                </div>
+                                                </div> -->
                                             
                                                 <div class="col-xl-2 col-lg-3 col-md-3 col-6">
                                                     <mat-form-field class="example-full-width mb-0">
