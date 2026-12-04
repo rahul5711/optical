@@ -4743,7 +4743,7 @@ paidSendWhatsapp(mode:any) {
 
 
   isDisableds() {
-    if ((this.company.ID == 84 || this.company.ID == 430) && (this.user.ID != 1161 && this.user.ID != 1912)) {
+    if ((this.company.ID == 84 || this.company.ID == 430 || this.company.ID == 436 ) && (this.user.ID != 1161 && this.user.ID != 1912)) {
       const minimumPayment = this.BillMaster.TotalAmount * 1;
 
       if (this.paidList?.[1]) {
