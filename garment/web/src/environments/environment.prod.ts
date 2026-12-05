@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://mygarmentguru.com',
-  appUrl: 'https://mygarmentguru.com',
+   apiUrl: 'https://colorskitchengallery.com',
+  appUrl: 'https://colorskitchengallery.com',
 };
