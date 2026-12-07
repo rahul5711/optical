@@ -1687,6 +1687,11 @@ currentPowerID: number | null = null;
           if (res?.data?.length > 0) {
             if (Type === 'Comprehensive') {
               this.masterObject = res.data[0];
+                          this.masterObject.Comprehensive.PDMeasure ??= { REDPD: '', LEDPD: '', RENPD: '', LENPD: '', BEPD: ''};
+               this.masterObject.Comprehensive.Exam ??={
+          OfficeUser: false, BlueLightProtection: false, AntiGlare: false, LightweightLens: false, NightDrivingLens: false, Photochromic: false, OutdoorUser: false, PolarizedSunglasses: false,
+      UVProtection: false, Glass: false, ProgressiveLens: false, ReadingGlasses: false, HighContrast: false,};
+      
               this.masterObject.Comprehensive.ADVICE = this.masterObject.Comprehensive.ADVICE.replace(/<br\s*\/?>/g, '\n');
             this.masterObject.Comprehensive.Diagnosis = this.masterObject.Comprehensive.Diagnosis.replace(/<br\s*\/?>/g, '\n');
             } else if (Type === 'Binocular') {
