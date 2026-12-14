@@ -16,7 +16,7 @@ const ExcelJS = require('exceljs');
 var moment = require("moment");
 const { json } = require('express');
 const { permission } = require('process');
-
+const puppeteer = require('puppeteer');
 
 function isValidDate(dateString) {
     // First check for the pattern
@@ -866,32 +866,157 @@ module.exports = {
         }
     },
 
+    // purchaseDetailPDF: async (req, res, next) => {
+    //     let connection;
+    //     try {
+    //         const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
+    //         const shopid = await shopID(req.headers) || 0;
+    //         // const db = await dbConfig.dbByCompanyID(CompanyID);
+    //         const db = req.db;
+    //         if (db.success === false) {
+    //             return res.status(200).json(db);
+    //         }
+    //         connection = await db.getConnection();
+    //         const printdata = req.body
+    //         const PurchaseMasters = req.body.PurchaseMaster;
+    //         const PurchaseDetail = req.body.PurchaseDetails;
+    //         const PurchaseCharges = req.body.PurchaseCharge;
+
+    //         printdata.PurchaseMaster = PurchaseMasters
+    //         printdata.PurchaseDetails = PurchaseDetail
+    //         printdata.PurchaseCharge = PurchaseCharges
+
+    //         const [shopdetails] = await connection.query(`select * from shop where ID = ${shopid}`)
+    //         const [companysetting] = await connection.query(`select * from companysetting where CompanyID = ${CompanyID}`)
+    //         const [supplier] = await connection.query(`select * from supplier where CompanyID = ${CompanyID} and ID = ${PurchaseMasters.SupplierID}`)
+    //         const [billformate] = await connection.query(`select * from billformate where CompanyID = ${CompanyID}`)
+
+    //         printdata.billformate = billformate[0]
+    //         printdata.BillHeader = `${Number(printdata.billformate.BillHeader)}`;
+    //         printdata.Color = printdata.billformate.Color;
+    //         printdata.ShopNameBold = `${Number(printdata.billformate.ShopNameBold)}`;
+    //         printdata.HeaderWidth = `${Number(printdata.billformate.HeaderWidth)}px`;
+    //         printdata.HeaderHeight = `${Number(printdata.billformate.HeaderHeight)}px`;
+    //         printdata.HeaderPadding = `${Number(printdata.billformate.HeaderPadding)}px`;
+    //         printdata.HeaderMargin = `${Number(printdata.billformate.HeaderMargin)}px`;
+    //         printdata.ImageWidth = `${Number(printdata.billformate.ImageWidth)}px`;
+    //         printdata.ImageHeight = `${Number(printdata.billformate.ImageHeight)}px`;
+    //         printdata.ImageAlign = printdata.billformate.ImageAlign;
+    //         printdata.ShopNameFont = `${Number(printdata.billformate.ShopNameFont)}px`;
+    //         printdata.ShopDetailFont = `${Number(printdata.billformate.ShopDetailFont)}px`;
+    //         printdata.LineSpace = `${Number(printdata.billformate.LineSpace)}px`;
+    //         printdata.CustomerFont = `${Number(printdata.billformate.CustomerFont)}px`;
+    //         printdata.CustomerLineSpace = `${Number(printdata.billformate.CustomerLineSpace)}px`;
+    //         printdata.TableHeading = `${Number(printdata.billformate.TableHeading)}px`;
+    //         printdata.TableBody = `${Number(printdata.billformate.TableBody)}px`;
+    //         printdata.NoteFont = `${Number(printdata.billformate.NoteFont)}px`;
+    //         printdata.NoteLineSpace = `${Number(printdata.billformate.NoteLineSpace)}px`;
+    //         printdata.billformate = billformate[0]
+    //         printdata.shopdetails = shopdetails[0]
+    //         printdata.companysetting = companysetting[0]
+
+
+    //         printdata.shopdetails = shopdetails[0]
+    //         printdata.supplier = supplier[0]
+    //         printdata.companysetting = companysetting[0]
+
+    //         var fileName = "";
+    //         if (!printdata.companysetting.LogoURL) {
+    //             printdata.LogoURL = clientConfig.appURL + '../assest/no-image.png';
+    //         } else {
+    //             if (CompanyID === 1) {
+    //                 printdata.LogoURL = clientConfig.appURL + 'assest/hvd.jpeg';
+    //             } else {
+    //                 printdata.LogoURL = clientConfig.appURL + printdata.shopdetails.LogoURL;
+    //             }
+    //         }
+    //         // printdata.LogoURL1 = clientConfig.appURL + '../assest/relinksyslogo.png';
+    //         // printdata.web = clientConfig.appURL + '../assest/web.png';
+    //         // printdata.mail = clientConfig.appURL + '../assest/mail.png';
+    //         // printdata.call = clientConfig.appURL + '../assest/call.png';
+    //         // var formatName = "relinksys.ejs";
+    //         var formatName = "PurchasePDF.ejs";
+    //         var file = 'Supplier_Purchase' + "_" + CompanyID + ".pdf";
+    //         fileName = "uploads/" + file;
+
+    //         console.log(fileName);
+
+    //         ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
+    //             if (err) {
+    //                 console.log(err);
+    //                 res.send(err);
+    //             } else {
+    //                 let options = {
+    //                     format: 'A4',
+    //                     orientation: 'portrait',
+    //                     type: "pdf"
+    //                 };
+    //                 pdf.create(data, options).toFile(fileName, function (err, data) {
+    //                     if (err) {
+    //                         res.send(err);
+    //                     } else {
+    //                         res.json(file);
+    //                     }
+    //                 });
+    //             }
+    //         });
+    //         return
+    //     } catch (err) {
+    //         next(err)
+    //     } finally {
+    //         if (connection) {
+    //             connection.release(); // Always release the connection
+    //             connection.destroy();
+    //         }
+    //     }
+
+    // },
+
+
     purchaseDetailPDF: async (req, res, next) => {
         let connection;
+        let browser;
+
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
-            // const db = await dbConfig.dbByCompanyID(CompanyID);
+
             const db = req.db;
+
             if (db.success === false) {
                 return res.status(200).json(db);
             }
+
             connection = await db.getConnection();
-            const printdata = req.body
+
+            const printdata = req.body;
+
             const PurchaseMasters = req.body.PurchaseMaster;
             const PurchaseDetail = req.body.PurchaseDetails;
             const PurchaseCharges = req.body.PurchaseCharge;
 
-            printdata.PurchaseMaster = PurchaseMasters
-            printdata.PurchaseDetails = PurchaseDetail
-            printdata.PurchaseCharge = PurchaseCharges
+            printdata.PurchaseMaster = PurchaseMasters;
+            printdata.PurchaseDetails = PurchaseDetail;
+            printdata.PurchaseCharge = PurchaseCharges;
 
-            const [shopdetails] = await connection.query(`select * from shop where ID = ${shopid}`)
-            const [companysetting] = await connection.query(`select * from companysetting where CompanyID = ${CompanyID}`)
-            const [supplier] = await connection.query(`select * from supplier where CompanyID = ${CompanyID} and ID = ${PurchaseMasters.SupplierID}`)
-            const [billformate] = await connection.query(`select * from billformate where CompanyID = ${CompanyID}`)
+            const [shopdetails] = await connection.query(
+                `SELECT * FROM shop WHERE ID = ?`, [shopid]
+            );
 
-            printdata.billformate = billformate[0]
+            const [companysetting] = await connection.query(
+                `SELECT * FROM companysetting WHERE CompanyID = ?`, [CompanyID]
+            );
+
+            const [supplier] = await connection.query(
+                `SELECT * FROM supplier WHERE CompanyID = ? AND ID = ?`,
+                [CompanyID, PurchaseMasters.SupplierID]
+            );
+
+            const [billformate] = await connection.query(
+                `SELECT * FROM billformate WHERE CompanyID = ?`, [CompanyID]
+            );
+
+            printdata.billformate = billformate[0];
             printdata.BillHeader = `${Number(printdata.billformate.BillHeader)}`;
             printdata.Color = printdata.billformate.Color;
             printdata.ShopNameBold = `${Number(printdata.billformate.ShopNameBold)}`;
@@ -911,16 +1036,11 @@ module.exports = {
             printdata.TableBody = `${Number(printdata.billformate.TableBody)}px`;
             printdata.NoteFont = `${Number(printdata.billformate.NoteFont)}px`;
             printdata.NoteLineSpace = `${Number(printdata.billformate.NoteLineSpace)}px`;
-            printdata.billformate = billformate[0]
-            printdata.shopdetails = shopdetails[0]
-            printdata.companysetting = companysetting[0]
 
+            printdata.shopdetails = shopdetails[0];
+            printdata.supplier = supplier[0];
+            printdata.companysetting = companysetting[0];
 
-            printdata.shopdetails = shopdetails[0]
-            printdata.supplier = supplier[0]
-            printdata.companysetting = companysetting[0]
-
-            var fileName = "";
             if (!printdata.companysetting.LogoURL) {
                 printdata.LogoURL = clientConfig.appURL + '../assest/no-image.png';
             } else {
@@ -930,47 +1050,70 @@ module.exports = {
                     printdata.LogoURL = clientConfig.appURL + printdata.shopdetails.LogoURL;
                 }
             }
-            // printdata.LogoURL1 = clientConfig.appURL + '../assest/relinksyslogo.png';
-            // printdata.web = clientConfig.appURL + '../assest/web.png';
-            // printdata.mail = clientConfig.appURL + '../assest/mail.png';
-            // printdata.call = clientConfig.appURL + '../assest/call.png';
-            // var formatName = "relinksys.ejs";
-            var formatName = "PurchasePDF.ejs";
-            var file = 'Supplier_Purchase' + "_" + CompanyID + ".pdf";
-            fileName = "uploads/" + file;
 
-            console.log(fileName);
+            const formatName = "PurchasePDF.ejs";
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: 'A4',
-                        orientation: 'portrait',
-                        type: "pdf"
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const file = 'Supplier_Purchase' + "_" + CompanyID + ".pdf";
+            const fileName = path.join(appRoot, 'uploads', file);
+
+            // EJS Render
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            // Puppeteer Launch
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 60000
+            });
+
+            // PDF Generate
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                preferCSSPageSize: true,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
-            return
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            console.log('Purchase PDF Error:', err);
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
-
     },
+
 
     purchaseRetrunPDF: async (req, res, next) => {
         let connection;
@@ -1040,35 +1183,62 @@ module.exports = {
 
             console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: 'A4',
-                        orientation: 'portrait',
-                        type: "pdf"
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            // EJS Render
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            // Puppeteer Launch
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 60000
+            });
+
+            // PDF Generate
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                preferCSSPageSize: true,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
-            return
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            console.log('Purchase PDF Error:', err);
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
-
     },
 
     PrintBarcode: async (req, res, next) => {
@@ -1217,7 +1387,7 @@ module.exports = {
     },
 
 
-    AllPrintBarcode: async (req, res, next) => {
+    AllPrintBarcode1: async (req, res, next) => {
         let connection;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
@@ -1408,6 +1578,207 @@ module.exports = {
         }
     },
 
+
+    AllPrintBarcode: async (req, res, next) => {
+        let connection;
+        try {
+            const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
+            // const db = await dbConfig.dbByCompanyID(CompanyID);
+            const db = req.db;
+            if (db.success === false) {
+                return res.status(200).json(db);
+            }
+            connection = await db.getConnection();
+            const shopid = await shopID(req.headers) || 0;
+            let printdata = req.body
+            const [shopdetails] = await connection.query(`select * from shop where ID = ${shopid}`)
+            const [barcodeFormate] = await connection.query(`select * from barcodesetting where CompanyID = ${CompanyID}`)
+            const [companySetting] = await connection.query(`select * from companysetting where CompanyID = ${CompanyID}`)
+
+            printdata.forEach(ele => {
+
+                let ProductBrandName, ProductModelName;
+
+                if (ele.ProductTypeName !== 'SUNGLASSES' && ele.ProductTypeName !== 'SUNGLASS' && ele.ProductTypeName !== 'Frames#1') {
+                    [ProductBrandName, ProductModelName] = ele.ProductName.split("/").slice(1, 6);
+                } else {
+                    [ProductBrandName, ProductModelName] = ele.ProductName.split("/").slice(0, 4);
+                }
+
+                // ele.ProductFullName = ele.ProductName.split("/").slice(2,6);
+                ele.ProductFullName = ele.ProductName;
+
+                if (ProductBrandName !== undefined) {
+                    ele.ProductBrandName = ProductBrandName.substring(0, 15)
+                } else {
+                    ele.ProductBrandName = ProductBrandName
+                }
+                if (ProductModelName !== undefined) {
+                    ele.ProductModelName = ProductModelName.substring(0, 15)
+                } else {
+                    ele.ProductModelName = ProductModelName
+                }
+                ele.ProductUniqueBarcode = ele.UniqueBarcode;
+
+                if (ele.BaseBarCode == null) {
+                    ele.Barcode = ele.Barcode;
+                } else {
+                    ele.Barcode = ele.BaseBarCode;
+                }
+
+                ele.BarcodeName = shopdetails[0].BarcodeName;
+                ele.ShopAddress = shopdetails[0].Address;
+
+            });
+
+            if (printdata.length > 0) {
+                const [barcodeFormate] = await connection.query(`select * from barcodesetting where CompanyID = ${CompanyID}`)
+                printdata.barcodeFormate = barcodeFormate[0];
+                printdata.BillHeader = `${Number(printdata.barcodeFormate.billHeader)}`;
+                printdata.BarcodeHeight = `${Number(printdata.barcodeFormate.barcodeHeight)}in`;
+                printdata.barcodeWidth = `${Number(printdata.barcodeFormate.barcodeWidth)}in`;
+                printdata.barcodePadding = `${Number(printdata.barcodeFormate.barcodePadding)}px`;
+                printdata.barcodeMargin = `${Number(printdata.barcodeFormate.barcodeMargin)}px`;
+                printdata.barcodeNameFontSize = `${Number(printdata.barcodeFormate.barcodeNameFontSize)}px`;
+                printdata.floatLeftSide = printdata.barcodeFormate.floatLeftSide;
+                printdata.floatRightSide = printdata.barcodeFormate.floatRightSide;
+                printdata.incTaxFontSize = `${Number(printdata.barcodeFormate.incTaxFontSize)}px`;
+                printdata.leftWidth = `${Number(printdata.barcodeFormate.leftWidth)}%`;
+                printdata.rightWidth = `${Number(printdata.barcodeFormate.rightWidth)}%`;
+                printdata.barHeight = `${Number(printdata.barcodeFormate.barHeight)}px`;
+                printdata.barWidth = `${Number(printdata.barcodeFormate.barWidth)}px`;
+                printdata.barFontSize = `${Number(printdata.barcodeFormate.barFontSize)}px`;
+                printdata.barMarginTop = `${Number(printdata.barcodeFormate.barMarginTop)}px`;
+                printdata.mrpFontSize = `${Number(printdata.barcodeFormate.mrpFontSize)}px`;
+                printdata.mrpLineHeight = `${Number(printdata.barcodeFormate.mrpLineHeight)}px`;
+                printdata.productBrandFontSize = `${Number(printdata.barcodeFormate.productBrandFontSize)}px`;
+                printdata.productModelFontSize = `${Number(printdata.barcodeFormate.productModelFontSize)}px`;
+                printdata.marginBottom = `${Number(printdata.barcodeFormate.marginBottom)}px`;
+                printdata.marginLeft = `${Number(printdata.barcodeFormate.marginLeft)}px`;
+                printdata.marginRight = `${Number(printdata.barcodeFormate.marginRight)}px`;
+                printdata.marginTop = `${Number(printdata.barcodeFormate.marginTop)}px`;
+                printdata.paddingBottom = `${Number(printdata.barcodeFormate.paddingBottom)}px`;
+                printdata.paddingLeft = `${Number(printdata.barcodeFormate.paddingLeft)}px`;
+                printdata.paddingRight = `${Number(printdata.barcodeFormate.paddingRight)}px`;
+                printdata.paddingTop = `${Number(printdata.barcodeFormate.paddingTop)}px`;
+                printdata.MRPHide = printdata.barcodeFormate.MRPHide;
+                printdata.taxHide = printdata.barcodeFormate.taxHide;
+                printdata.productNameHide = printdata.barcodeFormate.productNameHide;
+                printdata.specialCodeHide = printdata.barcodeFormate.specialCodeHide;
+                printdata.modelName = printdata.barcodeFormate.modelName;
+                printdata.CompanyID = CompanyID;
+                printdata.shopdetails = shopdetails
+                printdata.LogoURL = clientConfig.appURL + printdata.shopdetails[0].LogoURL;
+
+                printdata.CompanyBarcode = companySetting[0].BarCode
+
+                let file = "barcode" + CompanyID + ".pdf";
+                let formatName = "barcode.ejs";
+                let appURL = clientConfig.appURL;
+                let fileName = "";
+                fileName = "uploads/" + file;
+                let url = appURL + "/uploads/" + file;
+                let updateUrl = url;
+                // TinyURL.shorten(url, function (res) {
+                //     updateUrl = res;
+                // });
+
+                ejs.renderFile(
+                    path.join(appRoot, "./views/", formatName),
+                    { data: printdata },
+                    async (err, html) => {
+
+                        if (err) {
+                            return res.status(500).send(err);
+                        }
+
+                        let options = {};
+
+                        if ([0, 2].includes(Number(printdata.CompanyBarcode))) {
+                            options = {
+                                width: '5in',
+                                height: '1in'
+                            };
+                        }
+                        else if ([1, 3, 8, 9].includes(Number(printdata.CompanyBarcode))) {
+                            options = {
+                                width: '4.41in',
+                                height: '0.70in'
+                            };
+                        }
+                        else if (Number(printdata.CompanyBarcode) === 4) {
+                            options = {
+                                width: '50mm',
+                                height: '50mm'
+                            };
+                        }
+                        else if (Number(printdata.CompanyBarcode) === 6) {
+                            options = {
+                                width: '36mm',
+                                height: '24mm'
+                            };
+                        }
+                        else if (Number(printdata.CompanyBarcode) === 7) {
+                            options = {
+                                width: '38mm',
+                                height: '27mm'
+                            };
+                        }
+
+                        let browser;
+
+                        try {
+                            browser = await puppeteer.launch({
+                                headless: true,
+                                args: ['--no-sandbox', '--disable-setuid-sandbox']
+                            });
+
+                            const page = await browser.newPage();
+
+                            await page.setContent(html, {
+                                waitUntil: 'networkidle0',
+                                timeout: 600000
+                            });
+
+                            await page.pdf({
+                                path: fileName,
+                                width: options.width,
+                                height: options.height,
+                                printBackground: true,
+                                preferCSSPageSize: false,
+                                margin: {
+                                    top: '0in',
+                                    right: '0in',
+                                    bottom: '0in',
+                                    left: '0in'
+                                }
+                            });
+
+                            res.json(updateUrl);
+
+                        } catch (error) {
+                            console.log(error);
+                            if (!res.headersSent) {
+                                res.status(500).send(error.message);
+                            }
+                        } finally {
+                            if (browser) {
+                                await browser.close();
+                            }
+                        }
+                    }
+                );
+                return
+            }
+        } catch (err) {
+            next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                connection.destroy();
+            }
+        }
+    },
 
 
 
@@ -1922,11 +2293,17 @@ module.exports = {
         }
     },
 
+
     transferProductPDF: async (req, res, next) => {
-        let connection;
+
+        let browser;
+
         try {
+
             var printdata = req.body;
+
             printdata.TXdata = printdata;
+
             var PassNo = Math.trunc(Math.random() * 10000).toString();
             printdata.PassNo = PassNo;
 
@@ -1934,108 +2311,185 @@ module.exports = {
                 let pro = e.ProductName.replace(/\//g, " ");
                 e.ProductName = pro;
             });
-            var fileName = "";
+
             var file = "TransferProduct" + "_" + printdata[0].CompanyID + ".pdf";
             var formatName = "TransferProduct.ejs";
-            // var appURL = "http://navient.in:50060/";
-            fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const fileName = path.join(appRoot, "uploads", file);
+
+            // EJS Render
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            // Puppeteer Launch
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            // PDF Generate
+            await page.pdf({
+                path: fileName,
+                height: '11.25in',
+                width: '8.5in',
+                printBackground: true,
+                displayHeaderFooter: false,
+                preferCSSPageSize: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            console.log('Transfer Product PDF Error:', err);
+            return next(err);
+
         } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+
+            if (browser) {
+                await browser.close().catch(console.error);
             }
+
         }
     },
+
+
     bulkTransferProductPDF: async (req, res, next) => {
+
         let connection;
+        let browser;
+
         try {
+
             var printdata = req.body;
+
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
-            // const db = await dbConfig.dbByCompanyID(CompanyID);
+
             const db = req.db;
+
             if (db.success === false) {
                 return res.status(200).json(db);
             }
+
             connection = await db.getConnection();
 
-            printdata.TXdata = JSON.parse(printdata.xDetail)
+            printdata.TXdata = JSON.parse(printdata.xDetail);
+
             printdata.TXdata.forEach((t) => {
-                t.DateStarted = moment(t.DateStarted).format('DD-MM-YYYY hh:mm:ss A')
-            })
+                t.DateStarted = moment(t.DateStarted).format('DD-MM-YYYY hh:mm:ss A');
+            });
 
-            const [TransferFromShop] = await connection.query(`select * from shop where ID = ${printdata.xMaster.TransferFromShop}`)
-            const [TransferToShop] = await connection.query(`select * from shop where ID = ${printdata.xMaster.TransferToShop}`)
+            const [TransferFromShop] = await connection.query(
+                `SELECT * FROM shop WHERE ID = ?`,
+                [printdata.xMaster.TransferFromShop]
+            );
 
-            printdata.xMaster.TransferFromShop = TransferFromShop[0].Name
-            printdata.xMaster.TransferToShop = TransferToShop[0].Name
+            const [TransferToShop] = await connection.query(
+                `SELECT * FROM shop WHERE ID = ?`,
+                [printdata.xMaster.TransferToShop]
+            );
 
-            printdata.MXdata = printdata.xMaster
+            if (!TransferFromShop.length || !TransferToShop.length) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Transfer shop not found'
+                });
+            }
 
-            var fileName = "";
-            var file = "TransferProduct" + "_" + printdata.MXdata.InvoiceNo + "_" + printdata.MXdata.CompanyID + ".pdf";
+            printdata.xMaster.TransferFromShop = TransferFromShop[0].Name;
+            printdata.xMaster.TransferToShop = TransferToShop[0].Name;
+
+            printdata.MXdata = printdata.xMaster;
+
+            var file = "TransferProduct" + "_" +
+                printdata.MXdata.InvoiceNo + "_" +
+                printdata.MXdata.CompanyID + ".pdf";
+
             var formatName = "TransferProductBulk.ejs";
-            // var appURL = "http://navient.in:50060/";
-            fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const fileName = path.join(appRoot, 'uploads', file);
+
+            // EJS Render
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            // Puppeteer Launch
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            // PDF Generate
+            await page.pdf({
+                path: fileName,
+                height: '11.25in',
+                width: '8.5in',
+                printBackground: true,
+                displayHeaderFooter: false,
+                preferCSSPageSize: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            console.log('Bulk Transfer PDF Error:', err);
+            return next(err);
+
         } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+
+            if (browser) {
+                await browser.close().catch(console.error);
             }
+
+            if (connection) {
+                connection.release();
+            }
+
         }
     },
+
 
     // bulk transfer
 
@@ -6572,7 +7026,7 @@ module.exports = {
 
     },
 
-     savePhysicalStockProduct: async (req, res, next) => {
+    savePhysicalStockProduct: async (req, res, next) => {
         let connection;
 
         try {
@@ -6894,7 +7348,7 @@ module.exports = {
         }
 
     },
-  updatePhysicalStockProduct: async (req, res, next) => {
+    updatePhysicalStockProduct: async (req, res, next) => {
         let connection;
 
         try {

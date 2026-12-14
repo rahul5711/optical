@@ -1125,43 +1125,89 @@ module.exports = {
 
 
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options
-                    if (CompanyID == 169) {
-                        options = {
-                            "height": "1.9in",
-                            "width": "3.14in",
-                        };
-                    } else {
-                        options = {
-                            format: "A4",
-                            orientation: "portrait",
-                        };
-                    }
 
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            let browser;
+
+
+
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
 
-            return
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            let pdfOptions;
+
+            if (CompanyID == 169) {
+
+                pdfOptions = {
+                    height: '1.9in',
+                    width: '3.14in',
+                    margin: {
+                        top: '0mm',
+                        right: '0mm',
+                        bottom: '0mm',
+                        left: '0mm'
+                    }
+                };
+
+            } else {
+
+                pdfOptions = {
+                    format: 'A4',
+                    landscape: false,
+                    margin: {
+                        top: '0mm',
+                        right: '0mm',
+                        bottom: '0mm',
+                        left: '0mm'
+                    }
+                };
+
+            }
+
+            await page.pdf({
+                path: fileName,
+                ...pdfOptions,
+                printBackground: true,
+                displayHeaderFooter: false,
+                preferCSSPageSize: false
+            });
+
+            return res.json(file);
 
         } catch (err) {
-            next(err)
+
+            console.log('Puppeteer PDF Error:', err);
+            return res.status(500).send(err.message);
+
+
         } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+
+            if (browser) {
+                await browser.close().catch(console.error);
             }
+
+            if (connection) {
+                connection.release();
+            }
+
         }
 
     },
