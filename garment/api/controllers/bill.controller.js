@@ -3224,10 +3224,10 @@ module.exports = {
                                 format: 'A4',
                                 landscape: false,
                                 margin: {
-                                    top: '10mm',
-                                    bottom: '10mm',
-                                    left: '10mm',
-                                    right: '10mm'
+                                    top: '0mm',
+                                    bottom: '0mm',
+                                    left: '0mm',
+                                    right: '0mm'
                                 }
                             };
                         }

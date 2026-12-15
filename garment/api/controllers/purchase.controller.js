@@ -1724,6 +1724,13 @@ module.exports = {
                                 height: '27mm'
                             };
                         }
+                        else if (Number(printdata.CompanyBarcode) === 12) {
+                                options = {
+                                    "height": "35mm",
+                                    "width": "70mm",
+                                    timeout: 600000,
+                                };
+                            }
 
                         let browser;
 
