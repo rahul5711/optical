@@ -15,7 +15,7 @@ const dbConfig = require('../helpers/db_config');
 const ExcelJS = require('exceljs');
 var moment = require("moment");
 const { json } = require('express');
-
+const puppeteer = require('puppeteer');
 
 function isValidDate(dateString) {
     // First check for the pattern
@@ -1352,6 +1352,7 @@ module.exports = {
 
     purchaseDetailPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -1425,39 +1426,57 @@ module.exports = {
 
             // console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: 'A4',
-                        orientation: 'portrait',
-                        type: "pdf"
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
-            return
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false
+            });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
-
     },
 
     purchaseRetrunPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -1524,32 +1543,51 @@ module.exports = {
 
             // console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: 'A4',
-                        orientation: 'portrait',
-                        type: "pdf"
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
-            return
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false
+            });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
 
@@ -1557,6 +1595,7 @@ module.exports = {
 
     PrintBarcode: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             let bracodeData = req.body
             let modifyBarcode = []
@@ -1613,93 +1652,101 @@ module.exports = {
             let url = appURL + "/uploads/" + file;
             let updateUrl = url;
 
-            ejs.renderFile(
-                path.join(appRoot, "./views/", formatName), { data: printdata },
-                (err, data) => {
-                    if (err) {
-                        res.send(err);
-                    } else {
-                        let options;
+           const html = await ejs.renderFile(
+    path.join(appRoot, "./views/", formatName),
+    { data: printdata }
+);
 
-                        if (printdata.CompanyBarcode == 0 || printdata.CompanyBarcode == 2) {
-                            options = {
-                                //    printdata.CompanyID == 64 only this company ke liye option he
-                                height: "1.00in",
-                                width: "5.00in",
-                                margin: {
-                                    top: "0in",
-                                    right: "0in",
-                                    bottom: "0in",
-                                    left: "0in"
-                                },
-                                timeout: 600000,
-                                // "height": "0.70in",
-                                // "width": "4.90in",
-                            };
-                        }
+const browser = await puppeteer.launch({
+    headless: 'new',
+    args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu'
+    ]
+});
 
-                        else if (printdata.CompanyBarcode == 1 || printdata.CompanyBarcode == 3 || printdata.CompanyBarcode == 8 || printdata.CompanyBarcode == 9) {
-                            options = {
-                                "height": "0.70in",
-                                "width": "4.41in",
-                                timeout: 600000,
-                            };
+const page = await browser.newPage();
+
+await page.setContent(html, {
+    waitUntil: 'networkidle0',
+    timeout: 600000
+});
+
+let pdfOptions = {
+    path: fileName,
+    printBackground: true,
+    displayHeaderFooter: false,
+    timeout: 540000
+};
+
+if (printdata.CompanyBarcode == 0 || printdata.CompanyBarcode == 2) {
+
+    pdfOptions.height = '1.00in';
+    pdfOptions.width = '5.00in';
+
+    pdfOptions.margin = {
+        top: '0in',
+        right: '0in',
+        bottom: '0in',
+        left: '0in'
+    };
+
+} else if (
+    printdata.CompanyBarcode == 1 ||
+    printdata.CompanyBarcode == 3 ||
+    printdata.CompanyBarcode == 8 ||
+    printdata.CompanyBarcode == 9
+) {
+
+    pdfOptions.height = '0.70in';
+    pdfOptions.width = '4.41in';
+
+} else if (printdata.CompanyBarcode == 4) {
+
+    pdfOptions.height = '25mm';
+    pdfOptions.width = '60mm';
+
+} else if (printdata.CompanyBarcode == 6) {
+
+    pdfOptions.height = '24mm';
+    pdfOptions.width = '36mm';
+
+} else if (printdata.CompanyBarcode == 7) {
+
+    pdfOptions.height = '27mm';
+    pdfOptions.width = '38mm';
+
+} else {
+
+    throw new Error('Invalid CompanyBarcode: ' + printdata.CompanyBarcode);
+
+}
+
+await page.pdf(pdfOptions);
 
 
-                        }
 
-                        else if (printdata.CompanyBarcode == 4) {
-                            options = {
-                                "height": "25mm",
-                                "width": "60mm",
-                                timeout: 600000,
-                            };
-                        }
+return res.json(updateUrl); 
+}catch (err) {
 
-                        else if (printdata.CompanyBarcode == 6) {
-                            options = {
-                                "height": "24mm",
-                                "width": "36mm",
-                                timeout: 600000,
-                            };
-                        }
+            return next(err);
 
-                        else if (printdata.CompanyBarcode == 7) {
-                            options = {
-                                "height": "27mm",
-                                "width": "38mm",
-                                timeout: 600000,
-                            };
-                        }
-
-                        // console.log(printdata.CompanyBarcode, 'printdata.CompanyBarcode');
-                        // console.log(options);
-
-                        options.timeout = 540000,  // in milliseconds
-                            pdf.create(data, options).toFile(fileName, function (err, data) {
-                                if (err) {
-                                    console.log(err, 'err');
-                                    res.send(err);
-                                } else {
-                                    res.json(updateUrl);
-                                }
-                            });
-                    }
-                }
-            );
-            return
-        } catch (err) {
-            next(err)
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
     },
 
 
-     AllPrintBarcode: async (req, res, next) => {
+    AllPrintBarcode: async (req, res, next) => {
         let connection;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
@@ -1824,8 +1871,8 @@ module.exports = {
                 printdata.paddingTop = `${Number(printdata.barcodeFormate.paddingTop)}px`;
 
                 printdata.MRPHide = printdata.barcodeFormate.MRPHide;
-                console.log( printdata.MRPHide,' printdata.MRPHide printdata.MRPHide');
-                
+                console.log(printdata.MRPHide, ' printdata.MRPHide printdata.MRPHide');
+
                 printdata.taxHide = printdata.barcodeFormate.taxHide;
                 printdata.productNameHide = printdata.barcodeFormate.productNameHide;
                 printdata.specialCodeHide = printdata.barcodeFormate.specialCodeHide;
@@ -1858,138 +1905,159 @@ module.exports = {
                 //     updateUrl = res;
                 // });
 
-                ejs.renderFile(
-                    path.join(appRoot, "./views/", formatName), { data: printdata },
-                    async (err, data) => {
-                        if (err) {
-                            res.send(err);
-                        } else {
-
-                            let options;
-
-                            if (printdata.CompanyBarcode == 0 || printdata.CompanyBarcode == 2) {
-                                options = {
-                                    //    printdata.CompanyID == 64 only this company ke liye option he
-                                    height: "1.00in",
-                                    width: "5.00in",
-                                    margin: {
-                                        top: "0in",
-                                        right: "0in",
-                                        bottom: "0in",
-                                        left: "0in"
-                                    },
-                                    timeout: 600000,
-                                    // "height": "0.70in",
-                                    // "width": "4.90in",
-                                };
-                            }
-
-                            else if (printdata.CompanyBarcode == 1 || printdata.CompanyBarcode == 11 || printdata.CompanyBarcode == 3 || printdata.CompanyBarcode == 8 || printdata.CompanyBarcode == 9 || printdata.CompanyBarcode == 'QR') {
-                                options = {
-                                    "height": "0.70in",
-                                    "width": "4.41in",
-                                    timeout: 600000,
-                                };
-                            }
-
-                            else if (printdata.CompanyBarcode == 'TR') {
-                                options = {
-                                    "height": "0.70in",
-                                    "width": "4.00in",
-                                    timeout: 600000,
-                                };
-                            }
-
-                            else if (printdata.CompanyBarcode == 4) {
-                                options = {
-                                    "height": "25mm",
-                                    "width": "60mm",
-                                    timeout: 600000,
-                                };
-                            }
-
-                            else if (printdata.CompanyBarcode == 6) {
-                                options = {
-                                    "height": "24mm",
-                                    "width": "36mm",
-                                    timeout: 600000,
-                                };
-                            }
-
-                            else if (printdata.CompanyBarcode == 7) {
-                                if(printdata.CompanyID == 507 || printdata.CompanyID == 540){
-                                     options = {
-                                    "height": "35mm",
-                                    "width": "90mm",
-                                    timeout: 600000,
-                                };
-                                }else{
-                                    options = {
-                                    "height": "27mm",
-                                    "width": "38mm",
-                                    timeout: 600000,
-                                };
-                                }
-                               
-                            }
-                            else if (printdata.CompanyBarcode == 12) {
-                                options = {
-                                    "width": "120.6mm",
-                                    "height": "17.78mm",
-                                    timeout: 600000,
-                                };
-                            }
-                            else if (printdata.CompanyBarcode == 13) {
-                                options = {
-                                    "height": "35mm",
-                                    "width": "90mm",
-                                    timeout: 600000,
-                                };
-                            }
-                            else if (printdata.CompanyBarcode == 100) {
-                                options = {
-                                    "height": "0.85in",
-                                    "width": "131mm",
-                                    timeout: 600000,
-                                };
-                            }
-                            else if (printdata.CompanyBarcode == 10) {
-                              const options = {
-                        format: "A4",
-                            orientation: "portrait",
-
-    
-    timeout: 600000
-};
-                            }
-
-                            pdf.create(data, options).toFile(fileName, function (err, data) {
-                                if (err) {
-                                    console.log(err, 'err');
-                                    res.send(err);
-                                } else {
-                                    res.json(updateUrl);
-                                }
-                            });
-                        }
-                    }
+                const html = await ejs.renderFile(
+                    path.join(appRoot, "./views/", formatName),
+                    { data: printdata }
                 );
-                return
+
+                browser = await puppeteer.launch({
+                    headless: 'new',
+                    args: [
+                        '--no-sandbox',
+                        '--disable-setuid-sandbox',
+                        '--disable-dev-shm-usage',
+                        '--disable-gpu'
+                    ]
+                });
+
+                const page = await browser.newPage();
+
+                await page.setContent(html, {
+                    waitUntil: 'networkidle0',
+                    timeout: 600000
+                });
+
+                let pdfOptions = {
+                    path: fileName,
+                    printBackground: true,
+                    displayHeaderFooter: false
+                };
+
+                if (printdata.CompanyBarcode == 0 || printdata.CompanyBarcode == 2) {
+
+                    pdfOptions.width = '5.00in';
+                    pdfOptions.height = '1.00in';
+
+                }
+
+                else if (
+                    printdata.CompanyBarcode == 1 ||
+                    printdata.CompanyBarcode == 11 ||
+                    printdata.CompanyBarcode == 3 ||
+                    printdata.CompanyBarcode == 8 ||
+                    printdata.CompanyBarcode == 9 ||
+                    printdata.CompanyBarcode == 'QR'
+                ) {
+
+                    pdfOptions.width = '4.41in';
+                    pdfOptions.height = '0.70in';
+
+                }
+
+                else if (printdata.CompanyBarcode == 'TR') {
+
+                    pdfOptions.width = '4.00in';
+                    pdfOptions.height = '0.70in';
+
+                }
+
+                else if (printdata.CompanyBarcode == 4) {
+
+                    pdfOptions.width = '60mm';
+                    pdfOptions.height = '25mm';
+
+                }
+
+                else if (printdata.CompanyBarcode == 6) {
+
+                    pdfOptions.width = '36mm';
+                    pdfOptions.height = '24mm';
+
+                }
+
+                else if (printdata.CompanyBarcode == 7) {
+
+                    if (printdata.CompanyID == 507 || printdata.CompanyID == 540) {
+
+                        pdfOptions.width = '90mm';
+                        pdfOptions.height = '35mm';
+
+                    } else {
+
+                        pdfOptions.width = '38mm';
+                        pdfOptions.height = '27mm';
+
+                    }
+
+                }
+
+                else if (printdata.CompanyBarcode == 12) {
+
+                    pdfOptions.width = '120.6mm';
+                    pdfOptions.height = '17.78mm';
+
+                }
+
+                else if (printdata.CompanyBarcode == 13) {
+
+                    pdfOptions.width = '90mm';
+                    pdfOptions.height = '35mm';
+
+                }
+
+                else if (printdata.CompanyBarcode == 100) {
+
+                    pdfOptions.width = '131mm';
+                    pdfOptions.height = '0.85in';
+
+                }
+
+                else if (printdata.CompanyBarcode == 10) {
+
+                    pdfOptions.format = 'A4';
+                    pdfOptions.landscape = false;
+
+                } else {
+
+                    throw new Error(
+                        'Invalid CompanyBarcode: ' + printdata.CompanyBarcode
+                    );
+
+                }
+
+                // CompanyBarcode 0 and 2: Zero margin
+                if (
+                    printdata.CompanyBarcode == 0 ||
+                    printdata.CompanyBarcode == 2
+                ) {
+                    pdfOptions.margin = {
+                        top: '0in',
+                        right: '0in',
+                        bottom: '0in',
+                        left: '0in'
+                    };
+                }
+
+                await page.pdf(pdfOptions);
+
+                return res.json(updateUrl);
+
             }
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
     },
-
-
-
-
-
 
     searchByFeild: async (req, res, next) => {
         let connection;
@@ -2529,6 +2597,7 @@ module.exports = {
 
     transferProductPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             var printdata = req.body;
             printdata.TXdata = printdata;
@@ -2545,40 +2614,57 @@ module.exports = {
             // var appURL = "http://navient.in:50060/";
             fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false
+            });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
     },
     bulkTransferProductPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             var printdata = req.body;
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
@@ -2609,35 +2695,51 @@ module.exports = {
             // var appURL = "http://navient.in:50060/";
             fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false
+            });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
     },

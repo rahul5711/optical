@@ -12,7 +12,7 @@ const clientConfig = require("../helpers/constants");
 const mysql2 = require('../database')
 const dbConfig = require('../helpers/db_config');
 var moment = require("moment");
-// const puppeteer = require('puppeteer');
+const puppeteer = require('puppeteer');
 const fs = require('fs');
 function rearrangeString(str) {
     // Split the input string into an array of words
@@ -1033,6 +1033,7 @@ module.exports = {
     },
     customerPowerPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -1118,7 +1119,6 @@ module.exports = {
                 }
             }
 
-           
 
             if (CompanyID === 55) {
                 if (printdata.mode === 'other') {
@@ -1143,64 +1143,82 @@ module.exports = {
             }
 
             if (CompanyID === 516) {
-                 formatName = "tajPower.ejs"; 
+                formatName = "tajPower.ejs";
             }
 
             var file = printdata.mode + "-" + 'Power' + "_" + CompanyID + "-" + customer.ID + ".pdf";
             fileName = "uploads/" + file;
 
 
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options
-                    if (CompanyID == 169) {
-                        options = {
-                            "height": "1.9in",
-                            "width": "3.14in",
-                        };
-                    }else if (formatName == 'tajPower.ejs') {
-                        options = {
-                            format: "A5",
-                            orientation: "portrait",
-                        };
-
-                    } 
-                    else {
-                        options = {
-                            format: "A4",
-                            orientation: "portrait",
-                        };
-                    }
-
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
 
-            return
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            let pdfOptions = {
+                printBackground: true,
+                displayHeaderFooter: false
+            };
+
+            if (CompanyID == 169) {
+
+                pdfOptions.width = '3.14in';
+                pdfOptions.height = '1.9in';
+
+            } else if (formatName == 'tajPower.ejs') {
+
+                pdfOptions.format = 'A5';
+                pdfOptions.landscape = false;
+
+            } else {
+
+                pdfOptions.format = 'A4';
+                pdfOptions.landscape = false;
+            }
+
+            await page.pdf({
+                path: fileName,
+                ...pdfOptions
+            });
+
+            return res.json(file);
 
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
-
     },
 
     membershipCard: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -1237,39 +1255,58 @@ module.exports = {
             var file = 'MemberShipCard' + "_" + CompanyID + "-" + customer.ID + ".pdf";
             fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
 
-                    options = {
-                        "height": "1.9in",
-                        "width": "3.14in",
-                    }
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
 
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                width: '3.14in',
+                height: '1.9in',
+                printBackground: true,
+                displayHeaderFooter: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
 
-            return
+            return res.json(file);
 
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
-
     },
     customerSearch: async (req, res, next) => {
         let connection;
@@ -2112,6 +2149,7 @@ module.exports = {
 
     CustomerCreditManualPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -2186,32 +2224,50 @@ module.exports = {
 
             // console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: 'A4',
-                        orientation: 'portrait',
-                        type: "pdf"
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
-            return
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false
+            });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
 
@@ -2699,6 +2755,7 @@ module.exports = {
 
     optometristPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -2815,7 +2872,7 @@ module.exports = {
             var formatName;
             if (printdata.customerdetails.CompanyID == 394) {
                 formatName = "DivineOpto.ejs";
-            } 
+            }
             else if (printdata.customerdetails.CompanyID == 566) {
                 formatName = "RajEyeOpto.ejs";
             }
@@ -2825,108 +2882,123 @@ module.exports = {
                 formatName = "optometristPDF.ejs";
             }
             console.log(formatName);
-            
+
             var file = 'optometristPDF' + "_" + printdata.customerdetails.ID + "_" + PdfPrint + ".pdf";
             fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options
-                    if (printdata.customerdetails.CompanyID == 394 || printdata.customerdetails.CompanyID == 566) {
-                        options = {
-                            format: 'A4',
-                            orientation: 'portrait',
-                            type: "pdf",
-                            padding: {
-                                top: '0mm',
-                                right: '0mm',
-                                bottom: '0mm',
-                                left: '0mm'
-                            },
-                            margin: {
-                                top: '0mm',
-                                right: '0mm',
-                                bottom: '0mm',
-                                left: '0mm'
-                            },
-                            header: {
-                                margin: '0',
-                                padding: '0',
-                                width: "100%",
-                                height: "10px",
-                                contents: ``
-                            },
-                            footer: {
-                                margin: '0',
-                                padding: '0',
-                                height: "20px",
-                                width: "100%",
-                                contents: ``
-                            }
-                        };
-                    } else {
-                        options = {
-                            format: 'A4',
-                            orientation: 'portrait',
-                            type: "pdf",
-                            padding: {
-                                top: '0mm',
-                                right: '0mm',
-                                bottom: '0mm',
-                                left: '0mm'
-                            },
-                            margin: {
-                                top: '0mm',
-                                right: '0mm',
-                                bottom: '0mm',
-                                left: '0mm'
-                            },
-                            header: {
-                                margin: '0',
-                                padding: '0',
-                                width: "100%",
-                                height: "10px",
-                                contents: ``
-                            },
-                            footer: {
-                                margin: '0',
-                                padding: '0',
-                                height: "80px",
-                                width: "100%",
-                                contents:
-                                    `<table style="width:100%; table-layout: fixed; border-top:1px solid; padding-top:5px">
-                                      <tr>
-                                        <td style="width: 30%; "> </td>
-                                        <td style="width: 20%; text-align: left; line-height: 20px;">
-                                          <strong style="color: #ff3f05; font-size:18px">Consultant Optometrist</strong><br>
-                                          <span style="font-size:16px">  ${printdata.OptometristFooterDetailss}   </span>  
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
 
-                                        </td>
-                                      </tr>
-                                    </table>`
-                            }
-                        };
-                    }
-
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
-            return
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            let pdfOptions = {
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true
+            };
+
+            if (
+                printdata.customerdetails.CompanyID == 394 ||
+                printdata.customerdetails.CompanyID == 566
+            ) {
+
+                pdfOptions.displayHeaderFooter = false;
+
+                pdfOptions.margin = {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
+                };
+
+            } else {
+
+                pdfOptions.displayHeaderFooter = true;
+
+                pdfOptions.headerTemplate = `<div></div>`;
+
+                pdfOptions.footerTemplate = `
+            <div style="
+                width: 100%;
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                padding: 5px 10px 0 10px;
+                box-sizing: border-box;
+            ">
+                <table style="
+                    width: 100%;
+                    table-layout: fixed;
+                    border-top: 1px solid;
+                    padding-top: 5px;
+                ">
+                    <tr>
+                        <td style="width: 30%;"></td>
+
+                        <td style="
+                            width: 20%;
+                            text-align: left;
+                            line-height: 20px;
+                        ">
+                            <strong style="
+                                color: #ff3f05;
+                                font-size: 16px;
+                            ">
+                                Consultant Optometrist
+                            </strong>
+
+                            <br>
+
+                            <span style="font-size:14px;">
+                                ${printdata.OptometristFooterDetailss || ''}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        `;
+
+                pdfOptions.margin = {
+                    top: '10px',
+                    right: '0mm',
+                    bottom: '80px',
+                    left: '0mm'
+                };
+            }
+
+            await page.pdf(pdfOptions);
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
 
@@ -3072,9 +3144,6 @@ module.exports = {
             }
         }
     },
-
-
-
 
 
 }

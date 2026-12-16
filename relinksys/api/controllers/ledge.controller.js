@@ -11,7 +11,7 @@ var moment = require("moment");
 const clientConfig = require("../helpers/constants");
 const mysql2 = require('../database');
 const dbConfig = require('../helpers/db_config');
-
+const puppeteer = require('puppeteer');
 const { log } = require('winston');
 const { json } = require('express');
 
@@ -31,6 +31,7 @@ function formatBillMasterIDs(fetchInvoice) {
 module.exports = {
     getSupplierLedgeReport: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             let response = {
                 success: true, message: "",
@@ -172,42 +173,58 @@ module.exports = {
             var file = "supplier" + "_" + "ladger" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
+             const html = await ejs.renderFile(
+                            path.join(appRoot, './views/', formatName),
+                            { data: printdata }
+                        );
+            
+                        browser = await puppeteer.launch({
+                            headless: 'new',
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu'
+                            ]
+                        });
+            
+                        const page = await browser.newPage();
+            
+                        await page.setContent(html, {
+                            waitUntil: 'networkidle0',
+                            timeout: 600000
+                        });
+            
+                        await page.pdf({
+                            path: fileName,
+                            format: 'A4',
+                            landscape: false,
+                            printBackground: true,
+                            displayHeaderFooter: false
+                        });
+            
+                        return res.json(file);
+            
+                    } catch (err) {
+            
+                        return next(err);
+            
+                    } finally {
+            
+                        if (browser) {
+                            await browser.close().catch(console.error);
                         }
-                    });
-                }
-            });
-
-        } catch (err) {
-            console.log(err);
-            next(err)
-        } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
-            }
-        }
-    },
+            
+                        if (connection) {
+                            connection.release();
+                        }
+                    }
+            
+                },
+    
     getCustomerLedgeReport: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             let response = {
                 success: true, message: "",
@@ -413,42 +430,57 @@ module.exports = {
             var file = "customer" + "_" + "ladger" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
+            const html = await ejs.renderFile(
+                            path.join(appRoot, './views/', formatName),
+                            { data: printdata }
+                        );
+            
+                        browser = await puppeteer.launch({
+                            headless: 'new',
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu'
+                            ]
+                        });
+            
+                        const page = await browser.newPage();
+            
+                        await page.setContent(html, {
+                            waitUntil: 'networkidle0',
+                            timeout: 600000
+                        });
+            
+                        await page.pdf({
+                            path: fileName,
+                            format: 'A4',
+                            landscape: false,
+                            printBackground: true,
+                            displayHeaderFooter: false
+                        });
+            
+                        return res.json(file);
+            
+                    } catch (err) {
+            
+                        return next(err);
+            
+                    } finally {
+            
+                        if (browser) {
+                            await browser.close().catch(console.error);
                         }
-                    });
-                }
-            });
-
-        } catch (err) {
-            console.log(err);
-            next(err)
-        } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
-            }
-        }
-    },
+            
+                        if (connection) {
+                            connection.release();
+                        }
+                    }
+            
+                },
     getCustomerLedgeReport2: async (req, res, next) => {
         let connection;
+         let browser;
         try {
             let response = {
                 success: true, message: "",
@@ -647,42 +679,56 @@ module.exports = {
             var file = "customer" + "_" + "ladger" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
+           const html = await ejs.renderFile(
+                            path.join(appRoot, './views/', formatName),
+                            { data: printdata }
+                        );
+            
+                        browser = await puppeteer.launch({
+                            headless: 'new',
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu'
+                            ]
+                        });
+            
+                        const page = await browser.newPage();
+            
+                        await page.setContent(html, {
+                            waitUntil: 'networkidle0',
+                            timeout: 600000
+                        });
+            
+                        await page.pdf({
+                            path: fileName,
+                            format: 'A4',
+                            landscape: false,
+                            printBackground: true,
+                            displayHeaderFooter: false
+                        });
+            
+                        return res.json(file);
+            
+                    } catch (err) {
+            
+                        return next(err);
+            
+                    } finally {
+            
+                        if (browser) {
+                            await browser.close().catch(console.error);
                         }
-                    });
-                }
-            });
-
-        } catch (err) {
-            console.log(err);
-            next(err)
-        } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
-            }
-        }
-    },
+            
+                        if (connection) {
+                            connection.release();
+                        }
+                    }
+                },
     getFitterLedgeReport: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             let response = {
                 success: true, message: "",
@@ -825,42 +871,56 @@ module.exports = {
             var file = "fitter" + "_" + "ladger" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
+            const html = await ejs.renderFile(
+                            path.join(appRoot, './views/', formatName),
+                            { data: printdata }
+                        );
+            
+                        browser = await puppeteer.launch({
+                            headless: 'new',
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu'
+                            ]
+                        });
+            
+                        const page = await browser.newPage();
+            
+                        await page.setContent(html, {
+                            waitUntil: 'networkidle0',
+                            timeout: 600000
+                        });
+            
+                        await page.pdf({
+                            path: fileName,
+                            format: 'A4',
+                            landscape: false,
+                            printBackground: true,
+                            displayHeaderFooter: false
+                        });
+            
+                        return res.json(file);
+            
+                    } catch (err) {
+            
+                        return next(err);
+            
+                    } finally {
+            
+                        if (browser) {
+                            await browser.close().catch(console.error);
                         }
-                    });
-                }
-            });
-
-        } catch (err) {
-            console.log(err);
-            next(err)
-        } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
-            }
-        }
+            
+                        if (connection) {
+                            connection.release();
+                        }
+                    }
     },
     getEmployeeLedgeReport: async (req, res, next) => {
         let connection;
+         let browser;
         try {
             let response = {
                 success: true, message: "",
@@ -1023,42 +1083,57 @@ module.exports = {
             var file = "employee" + "_" + "ladger" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
+            const html = await ejs.renderFile(
+                            path.join(appRoot, './views/', formatName),
+                            { data: printdata }
+                        );
+            
+                        browser = await puppeteer.launch({
+                            headless: 'new',
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu'
+                            ]
+                        });
+            
+                        const page = await browser.newPage();
+            
+                        await page.setContent(html, {
+                            waitUntil: 'networkidle0',
+                            timeout: 600000
+                        });
+            
+                        await page.pdf({
+                            path: fileName,
+                            format: 'A4',
+                            landscape: false,
+                            printBackground: true,
+                            displayHeaderFooter: false
+                        });
+            
+                        return res.json(file);
+            
+                    } catch (err) {
+            
+                        return next(err);
+            
+                    } finally {
+            
+                        if (browser) {
+                            await browser.close().catch(console.error);
                         }
-                    });
-                }
-            });
-
-        } catch (err) {
-            console.log(err);
-            next(err)
-        } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
-            }
-        }
+            
+                        if (connection) {
+                            connection.release();
+                        }
+                    }
+                
     },
     getDoctorLedgeReport: async (req, res, next) => {
         let connection;
+         let browser;
         try {
             let response = {
                 success: true, message: "",
@@ -1201,38 +1276,51 @@ module.exports = {
             var file = "doctor" + "_" + "ladger" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
+           const html = await ejs.renderFile(
+                            path.join(appRoot, './views/', formatName),
+                            { data: printdata }
+                        );
+            
+                        browser = await puppeteer.launch({
+                            headless: 'new',
+                            args: [
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu'
+                            ]
+                        });
+            
+                        const page = await browser.newPage();
+            
+                        await page.setContent(html, {
+                            waitUntil: 'networkidle0',
+                            timeout: 600000
+                        });
+            
+                        await page.pdf({
+                            path: fileName,
+                            format: 'A4',
+                            landscape: false,
+                            printBackground: true,
+                            displayHeaderFooter: false
+                        });
+            
+                        return res.json(file);
+            
+                    } catch (err) {
+            
+                        return next(err);
+            
+                    } finally {
+            
+                        if (browser) {
+                            await browser.close().catch(console.error);
                         }
-                    });
-                }
-            });
-
-        } catch (err) {
-            console.log(err);
-            next(err)
-        } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
-            }
-        }
-    }
+            
+                        if (connection) {
+                            connection.release();
+                        }
+                    }
+                },
 }

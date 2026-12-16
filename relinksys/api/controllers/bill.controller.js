@@ -19,6 +19,7 @@ const ExcelJS = require('exceljs');
 const numberToWords = require('number-to-words');
 const Mail = require('../services/mail');
 const axios = require('axios');
+const puppeteer = require('puppeteer');
 
 function rearrangeString(str) {
     // Split the input string into an array of words
@@ -3111,7 +3112,7 @@ module.exports = {
             }
         }
     },
-    billPrint: async (req, res, next) => {
+    billPrint1: async (req, res, next) => {
         let connection;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
@@ -3180,6 +3181,8 @@ module.exports = {
             const [billformate] = await connection.query(`select * from billformate where CompanyID = ${CompanyID}`)
             const [Employee] = await connection.query(`select * from user where CompanyID = ${CompanyID} and ID = ${BillMaster.Employee}`)
             printdata.billformate = billformate[0]
+            console.log(printdata.billformate[0], 'printdata.billformateprintdata.billformate');
+
             printdata.BillHeader = `${Number(printdata.billformate.BillHeader)}`;
             printdata.Color = printdata.billformate.Color;
             printdata.ShopNameBold = `${Number(printdata.billformate.ShopNameBold)}`;
@@ -3483,9 +3486,9 @@ module.exports = {
 
 
             if (CompanyID === 535) {
-                BillFormat = printdata.mode === "Invoice"  ? "thermal print.ejs" :  "a5_invoive.ejs";
+                BillFormat = printdata.mode === "Invoice" ? "thermal print.ejs" : "a5_invoive.ejs";
             }
-            
+
 
             let fileName = "";
             const file = 'Bill' + '-' + printdata.billMaster.ID + '-' + CompanyID + ".pdf";
@@ -3574,6 +3577,7 @@ module.exports = {
                     });
                 }
             });
+
         } catch (err) {
             next(err)
         } finally {
@@ -3584,8 +3588,507 @@ module.exports = {
         }
     },
 
+    billPrint: async (req, res, next) => {
+        let connection;
+        let browser;
+        try {
+            const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
+            // const db = await dbConfig.dbByCompanyID(CompanyID);
+            const db = req.db;
+            if (db.success === false) {
+                return res.status(200).json(db);
+            }
+            connection = await db.getConnection();
+            const printdata = req.body;
+            // console.log(printdata);
+            const Company = req.body.Company;
+            const CompanySetting = req.body.CompanySetting;
+            const CompanyWelComeNote = JSON.parse(req.body.CompanySetting.WelComeNote);
+            const Shop = req.body.Shop;
+            const ShopWelComeNote = JSON.parse(req.body.Shop.WelcomeNote);
+            const User = req.body.User;
+            const Customer = req.body.customer;
+            const BillMaster = req.body.billMaster;
+            const Zoom = req.body.zoom;
+            const BillDatePrint = moment(req.body.BillDatePrint).format('DD-MM-YYYY hh:mm:ss A');
+            const OldDueAmt = req.body.OldDueAmount;
+            //  console.log(CompanySetting);
+
+            req.body.billItemList = req.body.billItemList.filter((element) => {
+                return element.Status !== 0;
+            });
+
+            req.body.serviceList = req.body.serviceList.filter((element) => {
+                return element.Status !== 0;
+            });
+
+
+            // lensbird subtotal
+            let subtotals = 0
+            const x = [];
+
+            req.body.billItemList.forEach((element) => {
+                if (element.MeasurementID !== "null" && element.MeasurementID !== "undefined" && element.MeasurementID !== undefined && element.MeasurementID !== '' && x.length === 0) {
+                    x.push(JSON.parse(element.MeasurementID));
+                }
+                subtotals += element.UnitPrice * element.Quantity
+            });
+
+            req.body.serviceList.forEach(element => {
+                if (element.MeasurementID !== "null" && element.MeasurementID !== "undefined" && element.MeasurementID !== undefined && element.MeasurementID !== '' && x.length === 0) {
+                    x.push(JSON.parse(element.MeasurementID));
+                }
+                // subtotals += element.SubTotal;
+                subtotals += element.Price;
+            });
+
+            printdata.subtotals = subtotals
+            // printdata.EyeMeasurement = x[0];
+
+            if (Array.isArray(x[0])) {
+                printdata.EyeMeasurement = x[0];
+            } else if (typeof x[0] === 'object') {
+                printdata.EyeMeasurement = [x[0]];
+            }
+            const BillItemList = req.body.billItemList;
+            const ServiceList = req.body.serviceList;
+            const PaidList = req.body.paidList;
+            const UnpaidList = req.body.unpaidList;
+
+            const [billformate] = await connection.query(`select * from billformate where CompanyID = ${CompanyID}`)
+            const [Employee] = await connection.query(`select * from user where CompanyID = ${CompanyID} and ID = ${BillMaster.Employee}`)
+            printdata.billformate = billformate[0]
+            console.log(printdata.billformate[0], 'printdata.billformateprintdata.billformate');
+
+            printdata.BillHeader = `${Number(printdata.billformate.BillHeader)}`;
+            printdata.Color = printdata.billformate.Color;
+            printdata.ShopNameBold = `${Number(printdata.billformate.ShopNameBold)}`;
+            printdata.HeaderWidth = `${Number(printdata.billformate.HeaderWidth)}px`;
+            printdata.HeaderHeight = `${Number(printdata.billformate.HeaderHeight)}px`;
+            printdata.HeaderPadding = `${Number(printdata.billformate.HeaderPadding)}px`;
+            printdata.HeaderMargin = `${Number(printdata.billformate.HeaderMargin)}px`;
+            printdata.ImageWidth = `${Number(printdata.billformate.ImageWidth)}px`;
+            printdata.ImageHeight = `${Number(printdata.billformate.ImageHeight)}px`;
+            printdata.ImageAlign = printdata.billformate.ImageAlign;
+            printdata.ShopNameFont = `${Number(printdata.billformate.ShopNameFont)}px`;
+            printdata.ShopDetailFont = `${Number(printdata.billformate.ShopDetailFont)}px`;
+            printdata.LineSpace = `${Number(printdata.billformate.LineSpace)}px`;
+            printdata.CustomerFont = `${Number(printdata.billformate.CustomerFont)}px`;
+            printdata.CustomerLineSpace = `${Number(printdata.billformate.CustomerLineSpace)}px`;
+            printdata.TableHeading = `${Number(printdata.billformate.TableHeading)}px`;
+            printdata.TableBody = `${Number(printdata.billformate.TableBody)}px`;
+            printdata.NoteFont = `${Number(printdata.billformate.NoteFont)}px`;
+            printdata.NoteLineSpace = `${Number(printdata.billformate.NoteLineSpace)}px`;
+            printdata.WaterMarkWidth = `${Number(printdata.billformate.WaterMarkWidth)}px`;
+            printdata.WaterMarkHeigh = `${Number(printdata.billformate.WaterMarkHeigh)}px`;
+            printdata.WaterMarkOpecity = `${Number(printdata.billformate.WaterMarkOpecity)}`;
+            printdata.WaterMarkLeft = `${Number(printdata.billformate.WaterMarkLeft)}%`;
+            printdata.WaterMarkRight = `${Number(printdata.billformate.WaterMarkRight)}%`;
+
+            printdata.billDatePrint = BillDatePrint;
+            printdata.oldDueAmt = OldDueAmt;
+            // console.log(printdata.oldDueAmt, 'printdata.oldDueAmt');
+
+            printdata.zoom = Zoom
+            printdata.company = Company
+            printdata.companysetting = CompanySetting
+            printdata.companyWelComeNote = CompanyWelComeNote
+            printdata.shopdetails = Shop
+            printdata.shopWelComeNote = ShopWelComeNote
+            printdata.user = User
+            printdata.customer = Customer
+            printdata.billMaster = BillMaster
+            printdata.billItemList = BillItemList
+            printdata.serviceList = ServiceList
+            printdata.paidlist = PaidList
+            printdata.unpaidlist = UnpaidList
+            printdata.employee = Employee[0].Name
+            printdata.currencyLocale = printdata.companysetting.Locale;
+
+
+            if (printdata.companysetting.CompanyCurrency != 0) {
+                printdata.currencyFormat = printdata.companysetting.CompanyCurrency
+            } else {
+                printdata.currencyFormat = ''
+            }
+            // console.log(printdata.currencyFormat, 'currencyLocale');
+            // console.log(printdata.currencyLocale);
+
+            printdata.LogoURL = clientConfig.appURL + printdata.companysetting.LogoURL;
+            // printdata.welcomeNoteCompany = printdata.companyWelComeNote.filter(ele => ele.NoteType === "retail");
+
+            // printdata.recivePayment = printdata.paidlist.reduce((total, e) => {
+            //     if (e.Type === 'Credit') {
+            //         return total + e.Amount; // Add amount for Credit
+            //     } else {
+            //         return total - e.Amount; // Subtract amount for other types
+            //     }
+            // }, 0);
+
+            printdata.recivePayment = printdata.paidlist.reduce((total, e) => {
+                if (e.PaymentMode !== 'Customer Reward') { // Exclude Customer Reward
+                    if (e.Type === 'Credit') {
+                        return total + e.Amount; // Add amount for Credit
+                    } else {
+                        return total - e.Amount; // Subtract amount for other types
+                    }
+                }
+                return total; // Skip Customer Reward
+            }, 0);
+
+            printdata.rewardDsicount = printdata.paidlist.reduce((Rtotal, r) => {
+                if (r.PaymentMode === 'Customer Reward') {
+                    return Rtotal + r.Amount; // Add amount for Customer Reward
+                } else {
+                    return Rtotal; // Do nothing for other payment modes
+                }
+            }, 0);
+
+            printdata.CurrentInvoiceBalance = printdata.unpaidlist.reduce((total, em) => {
+                if (printdata.billMaster.InvoiceNo === em.InvoiceNo) {
+                    return total + em.DueAmount;
+                }
+                return total;
+            }, 0);
+
+
+            let invoiceMode;
+
+            if (printdata.billMaster.InvoiceNo?.includes('W')) {
+                invoiceMode = true;
+            } else {
+                invoiceMode = false;
+            }
+
+
+            printdata.invoiceMode = invoiceMode;
+
+            console.log(printdata.invoiceMode, ' printdata.invoiceMode');
+
+            //  console.log(printdata.unpaidlist.length, 'printdata.unpaidlistprintdata.unpaidlist');
+
+            printdata.DueAmount = printdata.unpaidlist.reduce((total, item) => total + item.DueAmount, 0);
+            printdata.SavedDiscount = printdata.billMaster.DiscountAmount + printdata.billMaster.AddlDiscount
+            printdata.billMaster.BillDate = moment(printdata.billMaster.BillDate).format("DD-MM-YYYY")
+            printdata.billMaster.OrderDate = moment(printdata.billMaster.OrderDate).format("DD-MM-YYYY")
+            printdata.billMaster.DeliveryDate = moment(printdata.billMaster.DeliveryDate).format("DD-MM-YYYY")
+            printdata.billMaster.PaymentStatus = printdata.mode === "Invoice" ? "Unpaid" : "Paid";
+
+            printdata.invoiceNo = printdata.shopdetails.BillName.split("/")[0]
+            printdata.TotalValue = printdata.shopdetails.BillName.split("/")[1]
+            printdata.BillValue = printdata.shopdetails.BillName.split("/")[2]
+            printdata.CashMemo = printdata.shopdetails.BillName.split("/")[3]
+            if (printdata.BillValue === '' || printdata.BillValue == undefined) {
+                printdata.BillValue = 'Tax Invoice'
+            }
+            if (printdata.CashMemo === '' || printdata.CashMemo == undefined) {
+                printdata.CashMemo = 'Cash Memo'
+            }
+
+            printdata.bill = printdata.mode === "Invoice" ? printdata.CashMemo : printdata.BillValue;
+            printdata.welComeNoteShop = printdata.shopWelComeNote.filter((ele) => {
+                if (printdata.shopdetails.WholesaleBill == "true" && ele.NoteType === "wholesale") {
+                    return true;
+                } else if (printdata.shopdetails.RetailBill == "true" && ele.NoteType === "retail") {
+                    return true;
+                }
+                return false;
+            });
+
+            // Prabhu optical
+
+            let gstTable = {};
+            // billItemList loop
+            printdata.billItemList.forEach(item => {
+
+                if (item.Status != 1) return;
+
+                const gstType = (item.GSTType || '').toUpperCase();
+                const gstPercent = item.GSTPercentage;
+                const gstAmount = Number(item.GSTAmount);
+
+                // slab init
+                if (!gstTable[gstPercent]) {
+                    gstTable[gstPercent] = {
+                        slab: gstPercent,
+                        IGST: { percent: gstPercent, amount: 0 },
+                        CGST: { percent: gstPercent / 2, amount: 0 },
+                        SGST: { percent: gstPercent / 2, amount: 0 }
+                    };
+                }
+
+                if (gstType === 'IGST') {
+                    gstTable[gstPercent].IGST.amount += gstAmount;
+                }
+
+                if (gstType === 'CGST-SGST') {
+                    gstTable[gstPercent].CGST.amount += gstAmount / 2;
+                    gstTable[gstPercent].SGST.amount += gstAmount / 2;
+                }
+            });
+
+            // convert object → array
+            printdata.gstSlabList = Object.values(gstTable);
+
+            // rounding
+            printdata.gstSlabList.forEach(g => {
+                g.IGST.amount = g.IGST.amount.toFixed(2);
+                g.CGST.amount = g.CGST.amount.toFixed(2);
+                g.SGST.amount = g.SGST.amount.toFixed(2);
+            });
+            console.log(printdata.gstSlabList, 'printdata.gstSlabList');
+
+            console.log(printdata.billItemList, ' printdata.billItemList');
+
+            // printdata.billItemList = printdata.billItemList.map((element) => {
+            //     if (element.Status === 1) {
+            //         printdata.GSTTypes = element.GSTType;
+            //         if (element.GSTType?.toUpperCase().includes("CGST-SGST")) {
+            //             return {
+            //                 ...element,
+            //                 GSTPercentage: (element.GSTPercentage / 2) + '%',
+            //                 GSTAmount: (element.GSTAmount / 2).toFixed(2),
+            //             };
+            //         }
+            //         console.log(printdata.GSTTypes,'printdata.GSTTypes')
+            //     }
+            //     return element;
+            // });
+
+            printdata.GSTTypes = 'NONE';
+            printdata.billItemList = printdata.billItemList.map((element) => {
+                if (element.Status === 1) {
+                    if (element.GSTType && element.GSTType.toUpperCase() !== 'NONE') {
+                        printdata.GSTTypes = element.GSTType;
+                    }
+
+                    if (element.GSTType?.toUpperCase().includes("CGST-SGST")) {
+                        return {
+                            ...element,
+                            GSTPercentage: (element.GSTPercentage / 2) + '%',
+                            GSTAmount: (element.GSTAmount / 2).toFixed(2),
+                        };
+                    }
+                }
+                return element;
+            });
+
+            printdata.serviceList = printdata.serviceList.map((element) => {
+                if (element.Status === 1) {
+                    if (element.GSTType && element.GSTType.toUpperCase() !== 'NONE') {
+                        printdata.GSTTypes = element.GSTType;
+                    }
+
+                    if (element.GSTType?.toUpperCase().includes("CGST-SGST")) {
+                        return {
+                            ...element,
+                            GSTPercentage: (element.GSTPercentage / 2) + '%',
+                            GSTAmount: (element.GSTAmount / 2).toFixed(2),
+                        };
+                    }
+                }
+                return element;
+            });
+
+            // printdata.serviceList = printdata.serviceList.map((element) => {
+            //     if (element.Status === 1) {
+            //         printdata.GSTTypes = element.GSTType;
+            //         if (element.GSTType?.toUpperCase().includes("CGST-SGST")) {
+            //             return {
+            //                 ...element,
+            //                 GSTPercentage: (element.GSTPercentage / 2) + '%',
+            //                 GSTAmount: (element.GSTAmount / 2).toFixed(2),
+            //             };
+            //         }
+            //     }
+            //     return element;
+            // });
+
+            printdata.LogoURL = clientConfig.appURL + printdata.shopdetails.LogoURL;
+            printdata.WaterMark = clientConfig.appURL + printdata.shopdetails.WaterMark;
+            printdata.Signature = clientConfig.appURL + printdata.shopdetails.Signature;
+            //  console.log(printdata.Signature, 'printdata.Signature')
+
+            printdata.GlassDetail = '';
+            printdata.billItemList.forEach((g) => {
+
+                if (g.ProductTypeName == 'LENS') {
+                    printdata.GlassDetail = g.ProductName
+                }
+            })
+
+            printdata.totalUnits = 0
+            printdata.totalDiscounts = 0
+            printdata.totalRate = 0
+            printdata.totalPirecCut = 0
+
+            if (printdata.CompanySetting.BillFormat == 'invoice_Box.ejs' || printdata.CompanySetting.BillFormat == 'Sai_Drushti.ejs' || printdata.CompanySetting.BillFormat == 'ajanta.ejs' || printdata.CompanySetting.BillFormat == 'optometric.ejs' || printdata.CompanySetting.BillFormat == 'a5_invoive.ejs' || printdata.CompanySetting.BillFormat == 'invoiceBox_priceCut.ejs') {
+                printdata.billItemList.forEach((t) => {
+
+                    printdata.totalUnits += t.UnitPrice
+                    printdata.totalDiscounts += t.DiscountAmount
+                    printdata.totalRate += t.Quantity * t.UnitPrice
+                    if (t.PriceCut != 0) {
+                        printdata.totalPirecCut += t.Quantity * (t.PriceCut - t.UnitPrice)
+                    }
+                    console.log(printdata.totalPirecCut, ' printdata.totalPirecCut', t.PriceCut);
+                })
+                printdata.serviceList.forEach((t) => {
+                    printdata.totalUnits += t.Price
+                    printdata.totalDiscounts += t.DiscountAmount
+                    printdata.totalRate += t.Price
+                    printdata.totalPirecCut += 0
+                })
+            }
+
+            // if (CompanyID === 408) {
+            //     printdata.billItemList.forEach((t) => {
+            //         if (t.PreOrder === 0 && t.Manual === 0 && t.OrderRequest === 0) {
+            //             if (t.ProductTypeName.toUpperCase() == 'FRAME' || t.ProductTypeName.toUpperCase() == 'SUNGLASS') {
+            //                  t.ProductName = t.ProductName.substring(0, t.ProductName.lastIndexOf('/'));
+            //             }
+            //         }
+            //     })
+            // }
+
+            let BillFormat = ''
+
+            if (CompanyID === 256) {
+                BillFormat = "arihantPowerPdf.ejs";
+            } else if (CompanyID === 277) {
+                BillFormat = "Mumbai.ejs";
+            } else {
+                BillFormat = printdata.CompanySetting.BillFormat;
+            }
+
+
+            if (CompanyID === 535) {
+                BillFormat = printdata.mode === "Invoice" ? "thermal print.ejs" : "a5_invoive.ejs";
+            }
+
+
+            let fileName = "";
+            const file = 'Bill' + '-' + printdata.billMaster.ID + '-' + CompanyID + ".pdf";
+
+            const formatName = BillFormat;
+            // console.log(formatName);
+            fileName = "uploads/" + file;
+
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            let pdfOptions = {
+                printBackground: true,
+                displayHeaderFooter: false,
+                preferCSSPageSize: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
+                }
+            };
+
+            if (CompanyID == 277) {
+
+                pdfOptions = {
+                    ...pdfOptions,
+                    height: '200mm',
+                    width: '75mm'
+                };
+
+            } else if (
+                formatName == 'optometric.ejs' ||
+                formatName == 'ajanta.ejs'
+            ) {
+
+                pdfOptions = {
+                    ...pdfOptions,
+                    format: 'A5',
+                    landscape: false
+                };
+
+            } else if (formatName == 'a5_invoive.ejs') {
+
+                pdfOptions = {
+                    ...pdfOptions,
+                    format: 'A4',
+                    landscape: false
+                };
+
+            } else if (formatName == 'eyezone.ejs') {
+
+                pdfOptions = {
+                    ...pdfOptions,
+                    format: 'A5',
+                    landscape: true
+                };
+
+            } else if (formatName == 'thermal print.ejs') {
+
+                pdfOptions = {
+                    ...pdfOptions,
+                    height: '400mm',
+                    width: '88mm'
+                };
+
+            } else {
+
+                pdfOptions = {
+                    ...pdfOptions,
+                    format: 'A4',
+                    landscape: false
+                };
+
+            }
+
+            await page.pdf({
+                path: fileName,
+                ...pdfOptions
+            });
+
+            return res.json(file);
+
+        } catch (err) {
+
+            console.log(err);
+            return next(err);
+
+        } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
+            if (connection) {
+                connection.release();
+            }
+
+        }
+    },
+
     orderFormPrint: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             // const db = await dbConfig.dbByCompanyID(CompanyID);
@@ -3702,52 +4205,65 @@ module.exports = {
             }
             fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options
 
-                    if (printdata.company.ID == 479) {
-                        options = {
-                            "height": "400mm",
-                            "width": "88mm",
-                            timeout: 600000,
-                        };
-                    }
-                    else if (printdata.company.ID == 473) {
-                        options = {
-                            "height": "150mm",
-                            "width": "105mm",
-                        }
-                    }
-                    else {
-                        options = {
-                            format: "A4",
-                            orientation: "portrait",
-                        };
-                    }
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false,
+                preferCSSPageSize: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
     },
 
     creditNotePrint: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             // const db = await dbConfig.dbByCompanyID(CompanyID);
@@ -3833,30 +4349,60 @@ module.exports = {
             const formatName = "CreditNote.ejs";
             fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: "A4",
-                        orientation: "portrait",
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false,
+                preferCSSPageSize: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+
+            console.log(err);
+            return next(err);
+
         } finally {
-            if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+
+            if (browser) {
+                await browser.close().catch(console.error);
             }
+
+            if (connection) {
+                connection.release();
+            }
+
         }
     },
 
@@ -6030,6 +6576,7 @@ module.exports = {
 
     AssignSupplierPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -6145,75 +6692,89 @@ module.exports = {
 
             // console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options;
-                    if (CompanyID == 184) {
-                        options = {
-                            "height": "11.25in",
-                            "width": "8.5in",
-                            header: {
-                                height: "0mm"
-                            },
-                            footer: {
-                                height: "30mm",
-                                contents: {
-                                    last: ` <section style="width: 96%; border-top:1px solid #000;">
-                                    <div style="width: 10%; float:right;line-height: 25px; text-align: right;">
-                                        <div  >  ${printdata.totalQty}</div>
-                                        <div  >   ${parseFloat(printdata.gstTotal).toFixed(2)}</div>
-                                        <div  >  ${printdata.totalPurchaseRate}</div>
-                                        <div  >   ${parseFloat(printdata.totalAmount).toFixed(2)}</div>
-                                      </div>
-                                     <div style="width: 20%; float:right; line-height: 25px;">
-                                       <div style="text-align: left; font-weight: bold;font-size: 16px;"> Total Qty </div>
-                                       <div style="text-align: left; font-weight: bold;font-size: 16px;"> Total GSTAmt </div>
-                                       <div style="text-align: left; font-weight: bold;font-size: 16px;"> Total Purchase Rate </div>
-                                       <div style="text-align: left; font-weight: bold;font-size: 16px;"> Total Amount </div>
-                                     </div>
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
 
-
-                                 </section>`,
-                                },
-                            },
-                        };
-                    } else {
-                        options = {
-                            "height": "11.25in",
-                            "width": "8.5in",
-                            header: {
-                                height: "0mm"
-                            },
-                            footer: {
-                                height: "0mm",
-                                contents: {
-                                    last: ``,
-                                },
-                            },
-                        };
-                    }
-
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            browser = await puppeteer.launch({
+                headless: true,
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
 
-            return
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            let footerTemplate = '';
+
+            if (CompanyID == 184) {
+
+                footerTemplate = `
+            <section style="width:96%; border-top:1px solid #000;
+                font-family:Arial; font-size:12px; color:#000;
+                padding-top:5px; margin:0 auto;">
+
+                <div style="width:10%; float:right; line-height:25px; text-align:right;">
+                    <div>${printdata.totalQty}</div>
+                    <div>${parseFloat(printdata.gstTotal || 0).toFixed(2)}</div>
+                    <div>${printdata.totalPurchaseRate}</div>
+                    <div>${parseFloat(printdata.totalAmount || 0).toFixed(2)}</div>
+                </div>
+
+                <div style="width:30%; float:right; line-height:25px;">
+                    <div style="font-weight:bold; font-size:14px;">Total Qty</div>
+                    <div style="font-weight:bold; font-size:14px;">Total GSTAmt</div>
+                    <div style="font-weight:bold; font-size:14px;">Total Purchase Rate</div>
+                    <div style="font-weight:bold; font-size:14px;">Total Amount</div>
+                </div>
+
+            </section>
+        `;
+            }
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: CompanyID == 184,
+                headerTemplate: '<div></div>',
+                footerTemplate: CompanyID == 184
+                    ? footerTemplate
+                    : '<div></div>',
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: CompanyID == 184 ? '30mm' : '0mm',
+                    left: '0mm'
+                },
+                preferCSSPageSize: false
+            });
+
+            return res.json(file);
 
         } catch (err) {
-            next(err)
+
+            console.log(err);
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
 
@@ -6546,6 +7107,7 @@ module.exports = {
 
     AssignFitterPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -6641,45 +7203,56 @@ module.exports = {
 
             // console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        header: {
-                            height: "0mm"
-                        },
-                        footer: {
-                            height: "0mm",
-                            contents: {
-                                last: ``,
-                            },
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
 
-            return
+            return res.json(file);
 
         } catch (err) {
-            next(err)
+            return next(err);
+
         } finally {
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
-
     },
     getFitterPoList: async (req, res, next) => {
         let connection;
@@ -11834,6 +12407,7 @@ module.exports = {
 
     generateInvoiceNo: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const response = {
                 data: null, InvoiceNo: "", calculation: [{
@@ -12106,38 +12680,55 @@ module.exports = {
             var file = "GST" + "_" + "Invoice" + ".pdf";
             var fileName = "uploads/" + file;
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    res.send(err);
-                } else {
-                    let options = {
-                        "height": "11.25in",
-                        "width": "8.5in",
-                        "header": {
-                            "height": "0mm"
-                        },
-                        "footer": {
-                            "height": "0mm",
-                        },
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
+
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            });
+
+            const page = await browser.newPage();
+
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false,
+                margin: {
+                    top: '0mm',
+                    right: '0mm',
+                    bottom: '0mm',
+                    left: '0mm'
                 }
             });
 
+            return res.json(file);
 
         } catch (err) {
-            console.log(err);
-            next(err)
+            return next(err);
+
         } finally {
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
 
@@ -13996,6 +14587,7 @@ module.exports = {
 
     customerReturnPDF: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             const shopid = await shopID(req.headers) || 0;
@@ -14063,32 +14655,53 @@ module.exports = {
 
             // console.log(fileName);
 
-            ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {
-                if (err) {
-                    console.log(err);
-                    res.send(err);
-                } else {
-                    let options = {
-                        format: 'A4',
-                        orientation: 'portrait',
-                        type: "pdf"
-                    };
-                    pdf.create(data, options).toFile(fileName, function (err, data) {
-                        if (err) {
-                            res.send(err);
-                        } else {
-                            res.json(file);
-                        }
-                    });
-                }
+            // EJS file render
+            const html = await ejs.renderFile(
+                path.join(appRoot, './views/', formatName),
+                { data: printdata }
+            );
+
+            // Puppeteer launch
+            browser = await puppeteer.launch({
+                headless: 'new',
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
             });
-            return
+
+            const page = await browser.newPage();
+
+            // HTML load
+            await page.setContent(html, {
+                waitUntil: 'networkidle0',
+                timeout: 600000
+            });
+
+            // PDF generate
+            await page.pdf({
+                path: fileName,
+                format: 'A4',
+                landscape: false,
+                printBackground: true,
+                displayHeaderFooter: false
+            });
+
+            return res.json(file);
+
         } catch (err) {
-            next(err)
+            return next(err);
+
         } finally {
+
+            if (browser) {
+                await browser.close().catch(console.error);
+            }
+
             if (connection) {
-                connection.release(); // Always release the connection
-                connection.destroy();
+                connection.release();
             }
         }
     },
