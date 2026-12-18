@@ -687,7 +687,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -884,7 +884,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -926,7 +926,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -978,7 +978,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -1016,7 +1016,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -1069,7 +1069,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -1164,7 +1164,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -1265,7 +1265,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -1345,7 +1345,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2102,7 +2102,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2137,7 +2137,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2182,7 +2182,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2232,7 +2232,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2324,7 +2324,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2403,7 +2403,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2480,7 +2480,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2534,7 +2534,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2590,7 +2590,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2860,7 +2860,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2903,7 +2903,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -2944,7 +2944,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3068,7 +3068,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3193,7 +3193,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3304,7 +3304,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3361,7 +3361,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3423,7 +3423,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3485,7 +3485,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3533,7 +3533,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3569,7 +3569,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3717,7 +3717,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3858,7 +3858,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -3995,7 +3995,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4098,7 +4098,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release();
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4279,7 +4279,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4425,7 +4425,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4541,7 +4541,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4705,7 +4705,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4754,7 +4754,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4826,7 +4826,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4871,7 +4871,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4940,7 +4940,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -4985,7 +4985,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -5027,7 +5027,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -5077,7 +5077,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -5140,7 +5140,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -5288,7 +5288,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -5332,7 +5332,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -5480,7 +5480,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -5701,7 +5701,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -5827,7 +5827,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -5943,7 +5943,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -5995,7 +5995,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6045,7 +6045,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6164,7 +6164,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6295,7 +6295,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6344,7 +6344,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6442,7 +6442,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6575,7 +6575,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6619,7 +6619,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6673,7 +6673,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6734,7 +6734,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6830,7 +6830,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6907,7 +6907,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -6940,7 +6940,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7002,7 +7002,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7062,7 +7062,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7121,7 +7121,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7183,7 +7183,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7243,7 +7243,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7296,7 +7296,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7382,7 +7382,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release();
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7447,7 +7447,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -7506,7 +7506,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -7633,7 +7633,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -7680,7 +7680,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7728,7 +7728,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7769,7 +7769,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -7837,7 +7837,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8017,7 +8017,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8063,7 +8063,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8110,7 +8110,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8157,7 +8157,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8220,7 +8220,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8280,7 +8280,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8326,7 +8326,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
 
@@ -8495,7 +8495,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -8578,7 +8578,7 @@ return res.json(updateUrl);
 
             if (connection) {
                 connection.release();
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -8644,7 +8644,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release();
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -8694,7 +8694,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release();
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
@@ -8802,7 +8802,7 @@ return res.json(updateUrl);
         } finally {
             if (connection) {
                 connection.release();
-                connection.destroy();
+               //  connection.destroy();
             }
         }
     },
