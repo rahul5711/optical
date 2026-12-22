@@ -287,7 +287,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -369,7 +369,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -436,7 +436,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -504,7 +504,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -573,7 +573,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -646,7 +646,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -728,7 +728,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -808,7 +808,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -882,7 +882,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -956,7 +956,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -1027,7 +1027,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -1087,7 +1087,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -1169,7 +1169,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -1698,7 +1698,7 @@ async function getContactLensExpiryReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1740,7 +1740,7 @@ async function getSolutionExpiryReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1785,7 +1785,7 @@ async function getBirthDayReminderCount(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1838,7 +1838,7 @@ async function getWishListMessageReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1890,7 +1890,7 @@ async function getAddToCartMessageReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1935,7 +1935,7 @@ async function getAnniversaryReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1978,7 +1978,7 @@ async function getCustomerOrderPending(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2023,7 +2023,7 @@ async function getEyeTestingReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2076,7 +2076,7 @@ async function getFeedBackReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2128,7 +2128,7 @@ async function getServiceMessageReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2363,7 +2363,7 @@ const auto_mail = async () => {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2400,7 +2400,7 @@ async function getExpensereport(Company, Shop) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2725,7 +2725,7 @@ async function getSalereport(Company, Shop) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2809,7 +2809,7 @@ async function getCashcollectionreport(Company, Shop) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -3162,7 +3162,7 @@ const sendReport = async () => {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -3311,7 +3311,7 @@ const auto_wpmsg = async () => {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }

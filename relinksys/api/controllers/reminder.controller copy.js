@@ -94,7 +94,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -176,7 +176,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -243,7 +243,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -311,7 +311,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -380,7 +380,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -453,7 +453,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -535,7 +535,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -615,7 +615,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -662,7 +662,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -709,7 +709,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     },
@@ -780,7 +780,7 @@ module.exports = {
         } finally {
             if (connection) {
                 connection.release(); // Always release the connection
-                connection.destroy();
+                //  connection.destroy();
             }
         }
     }
@@ -828,7 +828,7 @@ async function getContactLensExpiryReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -869,7 +869,7 @@ async function getSolutionExpiryReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -913,7 +913,7 @@ async function getBirthDayReminderCount(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -957,7 +957,7 @@ async function getAnniversaryReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -999,7 +999,7 @@ async function getCustomerOrderPending(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1043,7 +1043,7 @@ async function getEyeTestingReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1095,7 +1095,7 @@ async function getFeedBackReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1146,7 +1146,7 @@ async function getServiceMessageReminder(CompanyID, shopid, db) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -1369,7 +1369,7 @@ const auto_mail = async () => {
                         // const ccEmail = 'rahulberchha@gmail.com'
                         const emailData = await { to: mainEmail, cc: ccEmail, subject: mailSubject, body: mailTemplate, attachments: attachment, shopid: item.ShopID, companyid: CompanyID }
 
-                       // console.log(emailData, "emailData");
+                        // console.log(emailData, "emailData");
 
                         await Mail.companySendMail(emailData, (err, resp) => {
                             if (!err) {
@@ -1813,7 +1813,7 @@ async function getExpensereport(Company, Shop) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2137,7 +2137,7 @@ async function getSalereport(Company, Shop) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2220,7 +2220,7 @@ async function getCashcollectionreport(Company, Shop) {
     } finally {
         if (connection) {
             connection.release(); // Always release the connection
-            connection.destroy();
+            //  connection.destroy();
         }
     }
 }
@@ -2588,7 +2588,7 @@ const auto_wpmsg_new = async () => {
                     }
                 }
 
-               // console.log(datum);
+                // console.log(datum);
 
                 if (datum.length) {
                     for (let item of datum) {
@@ -3067,3 +3067,54 @@ async function sendDailyPendingProductMessage() {
 
 // sendDailyPendingProductMessage()
 // auto_wpmsg_new()
+
+async function eyeHold() {
+    try {
+    
+        const bodyData = {
+            "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3OTc2ZTJhNzgxMmZhMGQwNzk5ZDU0YSIsIm5hbWUiOiJleWVob2xkIiwiYXBwTmFtZSI6IkFpU2Vuc3kiLCJjbGllbnRJZCI6IjY3OTc2ZTJhNzgxMmZhMGQwNzk5ZDU0NSIsImFjdGl2ZVBsYW4iOiJGUkVFX0ZPUkVWRVIiLCJpYXQiOjE3Mzc5NzczODZ9.onArWcLPjiJc0MqWTkh_yEuwHModOKtAg0dx_elPJXw",
+            "campaignName": `opticalguru_customer_bill_advance_new`,
+            "destination": `919752885711`,
+            "userName": "eyehold",
+            "templateParams": [
+                `Rahul Gothi`,
+                `Eye Hold`,
+                `9752885711`,
+                "https://relinksys.com"
+            ],
+            "source": "new-landing-page form",
+            "media": {
+                "url": `https://theopticalguru.relinksys.com/uploads/Bill-1020425-128.pdf`,
+                "filename": `Bill-1020425-128`
+            },
+            "buttons": [],
+            "carouselCards": [],
+            "location": {},
+            "attributes": {},
+            "paramsFallbackValue": {
+                "FirstName": "user"
+            }
+        }
+
+        // console.log("bodyData:", bodyData);
+
+        const response = await axios.post(`https://backend.aisensy.com/campaign/t1/api/v2`, bodyData, {
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+
+
+        console.log("Api Response :- ", response.data);
+
+
+
+        return { success: true, data: response.data };
+
+    } catch (error) {
+        console.error('Error sending WhatsApp message:', error.response?.data || error.message);
+        return { success: false, message: error.response?.data || error.message };
+    }
+}
+
+// eyeHold()
