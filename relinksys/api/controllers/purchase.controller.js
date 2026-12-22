@@ -1930,7 +1930,13 @@ return res.json(updateUrl);
                 let pdfOptions = {
                     path: fileName,
                     printBackground: true,
-                    displayHeaderFooter: false
+                    displayHeaderFooter: false,
+                     margin: {
+                                    top: '0in',
+                                    right: '0in',
+                                    bottom: '0in',
+                                    left: '0in'
+                                }
                 };
 
                 if (printdata.CompanyBarcode == 0 || printdata.CompanyBarcode == 2) {

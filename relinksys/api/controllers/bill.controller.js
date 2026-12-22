@@ -4037,10 +4037,10 @@ module.exports = {
 
             } else if (formatName == 'eyezone.ejs') {
 
-                pdfOptions = {
+                 pdfOptions = {
                     ...pdfOptions,
-                    format: 'A5',
-                    landscape: true
+			        height: '148mm',
+                    width: '210mm',
                 };
 
             } else if (formatName == 'thermal print.ejs') {
