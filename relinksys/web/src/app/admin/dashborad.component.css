@@ -1,3 +1,28 @@
+
+.maintenance-title {
+    font-size: 4rem;
+    font-weight: 900;
+
+    animation: colorChange 1.5s infinite alternate;
+    transition: .5s all;
+}
+
+@keyframes colorChange {
+    0% {
+        color: red;
+      
+    }
+    50% {
+        color: rgb(255, 255, 255);
+        
+    }
+    100% {
+        color: #ff0000;
+       
+    }
+}
+
+
 .crds {
   padding: 0% 2%;
 }
