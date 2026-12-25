@@ -1,5 +1,5 @@
 const createError = require('http-errors')
-const mysql = require('../newdb')
+// const mysql = require('../newdb')
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
 const { now } = require('lodash')
@@ -11,10 +11,10 @@ let pdf = require("html-pdf");
 var TinyURL = require('tinyurl');
 var moment = require("moment");
 const clientConfig = require("../helpers/constants");
-const mysql2 = require('../database');
+// const mysql2 = require('../database');
 const dbConfig = require('../helpers/db_config');
-const { log } = require('winston');
-const { json } = require('express');
+// const { log } = require('winston');
+// const { json } = require('express');
 const ExcelJS = require('exceljs');
 const numberToWords = require('number-to-words');
 const Mail = require('../services/mail');
@@ -1665,7 +1665,7 @@ module.exports = {
         }
     },
     updateBill: async (req, res, next) => {
-        const connection = await mysql.connection();
+        // const connection = await mysql.connection();
         try {
 
             ("updateBill=============================>", req);
