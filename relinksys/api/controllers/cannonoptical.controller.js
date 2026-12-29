@@ -14,6 +14,7 @@ module.exports = {
     // user
 
     login: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -23,7 +24,9 @@ module.exports = {
             if (UserID.trim() === "") return res.send({ message: "Invalid UserID Data" })
             if (Password.trim() === "") return res.send({ message: "Invalid Password Data" })
 
-            const [data] = await mysql2.pool.query(`select ID, Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where  UserID = '${UserID}' and Password = '${Password}'`)
+            connection = await mysql2.pool.getConnection();
+
+            const [data] = await connection.query(`select ID, Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where  UserID = '${UserID}' and Password = '${Password}'`)
 
             if (!data.length) {
                 response.data = [];
@@ -49,9 +52,15 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     create: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -66,29 +75,31 @@ module.exports = {
             if (ShopName.trim() === "") return res.send({ message: "Invalid ShopName Data" })
             // if (City.trim() === "") return res.send({ message: "Invalid City Data" })
 
-           if (Email && Email.trim() !== '') {
-    const [doesExistEmail] = await mysql2.pool.query(
-        `SELECT Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn FROM cannonuser WHERE Email = ?`, [Email]
-    );
+            connection = await mysql2.pool.getConnection();
 
-    if (doesExistEmail.length) {
-        response.data = [];
-        response.success = false;
-        response.message = 'Email already exists';
-        return res.send(response);
-    }
-}
-  if (Mobile && Mobile.trim() !== '') {
-            const [doesExistMobile] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where Mobile = ?`, [Mobile])
+            if (Email && Email.trim() !== '') {
+                const [doesExistEmail] = await connection.query(
+                    `SELECT Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn FROM cannonuser WHERE Email = ?`, [Email]
+                );
 
-            if (doesExistMobile.length) {
-                response.data = [];
-                response.success = false
-                response.message = 'Mobile number already exist';
-                return res.send(response);
+                if (doesExistEmail.length) {
+                    response.data = [];
+                    response.success = false;
+                    response.message = 'Email already exists';
+                    return res.send(response);
+                }
             }
-        }
-            const [doesExistUserID] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where UserID = '${UserID}'`)
+            if (Mobile && Mobile.trim() !== '') {
+                const [doesExistMobile] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where Mobile = ?`, [Mobile])
+
+                if (doesExistMobile.length) {
+                    response.data = [];
+                    response.success = false
+                    response.message = 'Mobile number already exist';
+                    return res.send(response);
+                }
+            }
+            const [doesExistUserID] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where UserID = '${UserID}'`)
 
             if (doesExistUserID.length) {
                 response.data = [];
@@ -97,16 +108,22 @@ module.exports = {
                 return res.send(response);
             }
 
-            const [data] = await mysql2.pool.query(`insert into cannonuser(Name,Mobile,Email,Password,Status,Role,UserID, ShopName, City,CreatedOn)values('${Name}','${Mobile}','${Email}','${Password}',1,'User','${UserID}','${ShopName}','${City}',now())`)
+            const [data] = await connection.query(`insert into cannonuser(Name,Mobile,Email,Password,Status,Role,UserID, ShopName, City,CreatedOn)values('${Name}','${Mobile}','${Email}','${Password}',1,'User','${UserID}','${ShopName}','${City}',now())`)
 
             response.message = 'User registerd successfully.';
             response.data = data
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     update: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -121,7 +138,9 @@ module.exports = {
             if (ShopName.trim() === "") return res.send({ message: "Invalid ShopName Data" })
             // if (City.trim() === "") return res.send({ message: "Invalid City Data" })
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -149,7 +168,7 @@ module.exports = {
                 return res.send(response);
             }
 
-            const [updateData] = await mysql2.pool.query(`update cannonuser set Name = '${Name}', ShopName = '${ShopName}',City = '${City}',Email = '${Email}',Mobile = '${Mobile}', UpdatedOn = now() where ID = ${ID}`)
+            const [updateData] = await connection.query(`update cannonuser set Name = '${Name}', ShopName = '${ShopName}',City = '${City}',Email = '${Email}',Mobile = '${Mobile}', UpdatedOn = now() where ID = ${ID}`)
 
             response.data = [];
             response.message = 'Data update successfuly'
@@ -157,9 +176,15 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     changePassword: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -169,7 +194,9 @@ module.exports = {
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
             if (Password.trim() === "") return res.send({ message: "Invalid Password Data" })
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where  ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where  ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -191,16 +218,22 @@ module.exports = {
 
             }
 
-            const [updateData] = await mysql2.pool.query(`update cannonuser set Password = '${Password}', UpdatedOn = now() where ID = ${ID}`)
+            const [updateData] = await connection.query(`update cannonuser set Password = '${Password}', UpdatedOn = now() where ID = ${ID}`)
 
             response.data = [];
             response.message = 'Password update successfuly'
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     userDeactivate: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -210,7 +243,9 @@ module.exports = {
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -233,7 +268,7 @@ module.exports = {
             }
 
 
-            const [updateData] = await mysql2.pool.query(`update cannonuser set Status = 0, UpdatedOn = now() where ID = ${ID}`)
+            const [updateData] = await connection.query(`update cannonuser set Status = 0, UpdatedOn = now() where ID = ${ID}`)
 
             response.data = [];
             response.message = 'User de-acivate successfuly'
@@ -241,9 +276,15 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     permanentDelete: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -252,8 +293,10 @@ module.exports = {
             if (_.isEmpty(req.body)) return res.send({ message: "Invalid Query Data" })
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
+            connection = await mysql2.pool.getConnection();
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -276,7 +319,7 @@ module.exports = {
             }
 
 
-            const [updateData] = await mysql2.pool.query(`delete from cannonuser where ID = ${ID}`)
+            const [updateData] = await connection.query(`delete from cannonuser where ID = ${ID}`)
 
             response.data = [];
             response.message = 'User delete successfuly'
@@ -284,13 +327,21 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     getList: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
             const Body = req.body;
             if (_.isEmpty(Body)) res.send({ message: "Invalid Query Data" })
+
+            connection = await mysql2.pool.getConnection();
 
             let page = Body.currentPage;
             let limit = Body.itemsPerPage;
@@ -302,8 +353,8 @@ module.exports = {
 
             let finalQuery = qry + skipQuery;
 
-            let [data] = await mysql2.pool.query(finalQuery);
-            let [count] = await mysql2.pool.query(qry);
+            let [data] = await connection.query(finalQuery);
+            let [count] = await connection.query(qry);
 
             response.message = "data fetch sucessfully"
             response.data = data
@@ -312,17 +363,24 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     getDataByID: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
             const { ID } = req.body;
 
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
+            connection = await mysql2.pool.getConnection();
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from cannonuser where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -336,18 +394,26 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     searchByFeild: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "", count: 0 }
             const Body = req.body;
             if (_.isEmpty(Body)) return res.send({ message: "Invalid Query Data" })
             if (Body.searchQuery.trim() === "") return res.send({ message: "Invalid Query Data" })
 
+            connection = await mysql2.pool.getConnection();
+
             let qry = `select ID, Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from cannonuser where Name like '%${Body.searchQuery}%' OR Mobile like '%${Body.searchQuery}%' OR Email like '%${Body.searchQuery}%' OR City like '%${Body.searchQuery}%' OR ShopName like '%${Body.searchQuery}%'`
 
-            let [data] = await mysql2.pool.query(qry);
+            let [data] = await connection.query(qry);
 
             response.message = "data fetch sucessfully"
             response.data = data
@@ -356,12 +422,18 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
 
     // Customer
 
     Ccreate: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" };
 
@@ -387,9 +459,11 @@ module.exports = {
                 });
             }
 
+            connection = await mysql2.pool.getConnection();
+
             // CHECK: Card Number Exists
             const [doesExistSupplierID] =
-                await mysql2.pool.query(`SELECT * FROM cannonuser WHERE ID = ${SupplierID}`);
+                await connection.query(`SELECT * FROM cannonuser WHERE ID = ${SupplierID}`);
 
             if (!doesExistSupplierID.length) {
                 return res.send({
@@ -400,7 +474,7 @@ module.exports = {
             }
 
             const [doesExistCardNumber] =
-                await mysql2.pool.query(`SELECT CustomerName, Mobile, CardNumber FROM cannoncustomer WHERE CardNumber = ${CardNumber}`);
+                await connection.query(`SELECT CustomerName, Mobile, CardNumber FROM cannoncustomer WHERE CardNumber = ${CardNumber}`);
 
             if (doesExistCardNumber.length) {
                 return res.send({
@@ -413,12 +487,12 @@ module.exports = {
             // CHECK: Mobile Exists
 
             if (Mobile && Mobile.trim() !== '') {
-            
-                const [doesExistMobile] = await mysql2.pool.query(
+
+                const [doesExistMobile] = await connection.query(
                     `SELECT CustomerName, Mobile FROM cannoncustomer WHERE Mobile = ?`,
                     [Mobile]
                 );
-            
+
                 if (doesExistMobile.length > 0) {
                     return res.send({
                         success: false,
@@ -430,7 +504,7 @@ module.exports = {
 
             // INSERT CUSTOMER
             const [data] =
-                await mysql2.pool.query(`INSERT INTO cannoncustomer 
+                await connection.query(`INSERT INTO cannoncustomer 
                 (CustomerName, Mobile, CardNumber, MeasurementID, Supplier, Lens, CreatedOn) 
                 VALUES (?, ?, ?, ?, ?, ?, NOW())`, [CustomerName, Mobile, CardNumber, MeasurementID, SupplierID, Lens]
                 );
@@ -443,9 +517,15 @@ module.exports = {
 
         } catch (err) {
             next(err);
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     Cupdate: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" };
 
@@ -475,9 +555,11 @@ module.exports = {
                 });
             }
 
+            connection = await mysql2.pool.getConnection();
+
             // ✔ CHECK VALID SUPPLIER
             const [checkSupplier] =
-                await mysql2.pool.query(
+                await connection.query(
                     `SELECT ID FROM cannonuser WHERE ID = ?`,
                     [SupplierID]
                 );
@@ -492,7 +574,7 @@ module.exports = {
 
             // ✔ CHECK CARD NUMBER EXISTS IN OTHER CUSTOMER
             const [cardExists] =
-                await mysql2.pool.query(
+                await connection.query(
                     `SELECT ID FROM cannoncustomer 
                  WHERE CardNumber = ? AND ID != ?`,
                     [CardNumber, ID]
@@ -508,7 +590,7 @@ module.exports = {
 
             // ✔ CHECK MOBILE EXISTS IN OTHER CUSTOMER
             const [mobileExists] =
-                await mysql2.pool.query(
+                await connection.query(
                     `SELECT ID FROM cannoncustomer 
                  WHERE Mobile = ? AND ID != ?`,
                     [Mobile, ID]
@@ -523,7 +605,7 @@ module.exports = {
             }
 
             // ✔ UPDATE CUSTOMER
-            const [data] = await mysql2.pool.query(`UPDATE cannoncustomer SET CustomerName = ?, Mobile = ?, CardNumber = ?, MeasurementID = ?, Supplier = ?, Lens = ?, UpdatedOn = NOW() WHERE ID = ?`, [CustomerName, Mobile, CardNumber, MeasurementID, SupplierID, Lens, ID]);
+            const [data] = await connection.query(`UPDATE cannoncustomer SET CustomerName = ?, Mobile = ?, CardNumber = ?, MeasurementID = ?, Supplier = ?, Lens = ?, UpdatedOn = NOW() WHERE ID = ?`, [CustomerName, Mobile, CardNumber, MeasurementID, SupplierID, Lens, ID]);
 
             response.success = true;
             response.message = "Customer updated successfully.";
@@ -533,9 +615,15 @@ module.exports = {
 
         } catch (err) {
             next(err);
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     CcustomerDeactivate: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" };
 
@@ -547,8 +635,10 @@ module.exports = {
             if (!ID)
                 return res.send({ success: false, message: "Invalid ID Data" });
 
+            connection = await mysql2.pool.getConnection();
+
             // CHECK: Customer Exists
-            const [doesExist] = await mysql2.pool.query(`SELECT ID, CustomerName, Mobile, Status FROM cannoncustomer WHERE ID = ?`, [ID]);
+            const [doesExist] = await connection.query(`SELECT ID, CustomerName, Mobile, Status FROM cannoncustomer WHERE ID = ?`, [ID]);
 
             if (!doesExist.length) {
                 response.data = [];
@@ -566,7 +656,7 @@ module.exports = {
             }
 
             // UPDATE STATUS
-            const [updateData] = await mysql2.pool.query(`UPDATE cannoncustomer SET Status = 0, UpdatedOn =NOW() WHERE ID = ?`, [ID]);
+            const [updateData] = await connection.query(`UPDATE cannoncustomer SET Status = 0, UpdatedOn =NOW() WHERE ID = ?`, [ID]);
 
             response.data = updateData;
             response.message = "Customer de-activated successfully";
@@ -575,9 +665,15 @@ module.exports = {
 
         } catch (err) {
             next(err);
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     CpermanentDelete: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" };
 
@@ -589,8 +685,11 @@ module.exports = {
             if (!ID)
                 return res.send({ success: false, message: "Invalid ID Data" });
 
+
+            connection = await mysql2.pool.getConnection();
+
             // CHECK: Customer Exists
-            const [doesExist] = await mysql2.pool.query(`SELECT ID, CustomerName, Mobile, Status  FROM cannoncustomer WHERE ID = ?`, [ID]);
+            const [doesExist] = await connection.query(`SELECT ID, CustomerName, Mobile, Status  FROM cannoncustomer WHERE ID = ?`, [ID]);
 
             if (!doesExist.length) {
                 response.data = [];
@@ -608,7 +707,7 @@ module.exports = {
             }
 
             // PERMANENT DELETE
-            const [deleteData] = await mysql2.pool.query(`DELETE FROM cannoncustomer WHERE ID = ?`, [ID]);
+            const [deleteData] = await connection.query(`DELETE FROM cannoncustomer WHERE ID = ?`, [ID]);
 
             response.data = deleteData;
             response.message = "Customer deleted successfully";
@@ -617,15 +716,24 @@ module.exports = {
 
         } catch (err) {
             next(err);
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     CgetList: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" };
             const Body = req.body;
 
             if (_.isEmpty(Body))
                 return res.send({ success: false, message: "Invalid Query Data" });
+
+
+            connection = await mysql2.pool.getConnection();
 
             let page = Body.currentPage || 1;
             let limit = Body.itemsPerPage || 10;
@@ -638,8 +746,8 @@ module.exports = {
             let paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${skip}`;
 
             // RUN QUERIES
-            const [data] = await mysql2.pool.query(paginatedQuery);
-            const [countRows] = await mysql2.pool.query(`SELECT COUNT(*) AS totalCount FROM cannoncustomer`);
+            const [data] = await connection.query(paginatedQuery);
+            const [countRows] = await connection.query(`SELECT COUNT(*) AS totalCount FROM cannoncustomer`);
 
             response.message = "Data fetched successfully";
             response.data = data;
@@ -649,9 +757,15 @@ module.exports = {
 
         } catch (err) {
             next(err);
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     CgetDataByID: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
             const { ID } = req.body;
@@ -659,7 +773,9 @@ module.exports = {
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
 
-            const [doesExist] = await mysql2.pool.query(`SELECT c.ID,c.CustomerName,c.Mobile,c.CardNumber,c.MeasurementID,c.Lens,c.Supplier as SupplierID ,c.Status,c.CreatedOn,u.Name AS SupplierName,u.Mobile AS SupplierMobile,u.ShopName AS SupplierShopName,u.City AS SupplierCity FROM cannoncustomer c LEFT JOIN cannonuser u ON c.Supplier = u.ID where c.ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExist] = await connection.query(`SELECT c.ID,c.CustomerName,c.Mobile,c.CardNumber,c.MeasurementID,c.Lens,c.Supplier as SupplierID ,c.Status,c.CreatedOn,u.Name AS SupplierName,u.Mobile AS SupplierMobile,u.ShopName AS SupplierShopName,u.City AS SupplierCity FROM cannoncustomer c LEFT JOIN cannonuser u ON c.Supplier = u.ID where c.ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -673,18 +789,26 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     CsearchByFeild: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "", count: 0 }
             const Body = req.body;
             if (_.isEmpty(Body)) return res.send({ message: "Invalid Query Data" })
             if (Body.searchQuery.trim() === "") return res.send({ message: "Invalid Query Data" })
 
+            connection = await mysql2.pool.getConnection();
+
             let qry = `SELECT c.ID,c.CustomerName,c.Mobile,c.CardNumber,c.MeasurementID,c.Lens,c.Supplier as SupplierID ,c.Status,c.CreatedOn,u.Name AS SupplierName,u.Mobile AS SupplierMobile,u.ShopName AS SupplierShopName,u.City AS SupplierCity FROM cannoncustomer c LEFT JOIN cannonuser u ON c.Supplier = u.ID where c.CustomerName like '%${Body.searchQuery}%' OR c.Mobile like '%${Body.searchQuery}%' OR c.CardNumber like '%${Body.searchQuery}%'`
 
-            let [data] = await mysql2.pool.query(qry);
+            let [data] = await connection.query(qry);
 
             response.message = "data fetch sucessfully"
             response.data = data
@@ -693,6 +817,11 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
 
@@ -702,10 +831,10 @@ module.exports = {
 
             const printdata = req.body
             printdata.Measurement = JSON.parse(printdata.MeasurementID)
-            console.log(printdata.Measurement,'=============');
-            
+            console.log(printdata.Measurement, '=============');
+
             var formatName = "membershipCard.ejs";
-            var file = 'Authenticity_Card'  + "-" + printdata.ID + ".pdf";
+            var file = 'Authenticity_Card' + "-" + printdata.ID + ".pdf";
             fileName = "uploads/" + file;
 
             ejs.renderFile(path.join(appRoot, './views/', formatName), { data: printdata }, (err, data) => {

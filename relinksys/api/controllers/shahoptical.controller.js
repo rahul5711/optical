@@ -6,6 +6,7 @@ const mysql2 = require('../database')
 
 module.exports = {
     login: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -15,7 +16,9 @@ module.exports = {
             if (UserID.trim() === "") return res.send({ message: "Invalid UserID Data" })
             if (Password.trim() === "") return res.send({ message: "Invalid Password Data" })
 
-            const [data] = await mysql2.pool.query(`select ID, Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where  UserID = '${UserID}' and Password = '${Password}'`)
+            connection = await mysql2.pool.getConnection();
+
+            const [data] = await connection.query(`select ID, Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where  UserID = '${UserID}' and Password = '${Password}'`)
 
             if (!data.length) {
                 response.data = [];
@@ -41,9 +44,15 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     create: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -58,7 +67,9 @@ module.exports = {
             if (ShopName.trim() === "") return res.send({ message: "Invalid ShopName Data" })
             // if (City.trim() === "") return res.send({ message: "Invalid City Data" })
 
-            const [doesExistEmail] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where Email = '${Email}'`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExistEmail] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where Email = '${Email}'`)
 
             if (doesExistEmail.length) {
                 response.data = [];
@@ -67,7 +78,7 @@ module.exports = {
                 return res.send(response);
             }
 
-            const [doesExistMobile] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where Mobile = '${Mobile}'`)
+            const [doesExistMobile] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where Mobile = '${Mobile}'`)
 
             if (doesExistMobile.length) {
                 response.data = [];
@@ -76,7 +87,7 @@ module.exports = {
                 return res.send(response);
             }
 
-            const [doesExistUserID] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where UserID = '${UserID}'`)
+            const [doesExistUserID] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where UserID = '${UserID}'`)
 
             if (doesExistUserID.length) {
                 response.data = [];
@@ -85,16 +96,22 @@ module.exports = {
                 return res.send(response);
             }
 
-            const [data] = await mysql2.pool.query(`insert into shahoptical(Name,Mobile,Email,Password,Status,Role,UserID, ShopName, City,CreatedOn)values('${Name}','${Mobile}','${Email}','${Password}',1,'User','${UserID}','${ShopName}','${City}',now())`)
-            
+            const [data] = await connection.query(`insert into shahoptical(Name,Mobile,Email,Password,Status,Role,UserID, ShopName, City,CreatedOn)values('${Name}','${Mobile}','${Email}','${Password}',1,'User','${UserID}','${ShopName}','${City}',now())`)
+
             response.message = 'User registerd successfully.';
             response.data = data
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     update: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -109,7 +126,9 @@ module.exports = {
             if (ShopName.trim() === "") return res.send({ message: "Invalid ShopName Data" })
             if (City.trim() === "") return res.send({ message: "Invalid City Data" })
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -137,7 +156,7 @@ module.exports = {
                 return res.send(response);
             }
 
-            const [updateData] = await mysql2.pool.query(`update shahoptical set Name = '${Name}', ShopName = '${ShopName}',City = '${City}',Email = '${Email}',Mobile = '${Mobile}', UpdatedOn = now() where ID = ${ID}`)
+            const [updateData] = await connection.query(`update shahoptical set Name = '${Name}', ShopName = '${ShopName}',City = '${City}',Email = '${Email}',Mobile = '${Mobile}', UpdatedOn = now() where ID = ${ID}`)
 
             response.data = [];
             response.message = 'Data update successfuly'
@@ -145,9 +164,15 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     changePassword: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -157,7 +182,9 @@ module.exports = {
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
             if (Password.trim() === "") return res.send({ message: "Invalid Password Data" })
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where  ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where  ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -179,16 +206,22 @@ module.exports = {
 
             }
 
-            const [updateData] = await mysql2.pool.query(`update shahoptical set Password = '${Password}', UpdatedOn = now() where ID = ${ID}`)
+            const [updateData] = await connection.query(`update shahoptical set Password = '${Password}', UpdatedOn = now() where ID = ${ID}`)
 
             response.data = [];
             response.message = 'Password update successfuly'
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     userDeactivate: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -198,7 +231,10 @@ module.exports = {
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
+            connection = await mysql2.pool.getConnection();
+
+
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -221,7 +257,7 @@ module.exports = {
             }
 
 
-            const [updateData] = await mysql2.pool.query(`update shahoptical set Status = 0, UpdatedOn = now() where ID = ${ID}`)
+            const [updateData] = await connection.query(`update shahoptical set Status = 0, UpdatedOn = now() where ID = ${ID}`)
 
             response.data = [];
             response.message = 'User de-acivate successfuly'
@@ -229,9 +265,15 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     permanentDelete: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
 
@@ -240,8 +282,9 @@ module.exports = {
             if (_.isEmpty(req.body)) return res.send({ message: "Invalid Query Data" })
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
+            connection = await mysql2.pool.getConnection();
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -264,7 +307,7 @@ module.exports = {
             }
 
 
-            const [updateData] = await mysql2.pool.query(`delete from shahoptical where ID = ${ID}`)
+            const [updateData] = await connection.query(`delete from shahoptical where ID = ${ID}`)
 
             response.data = [];
             response.message = 'User delete successfuly'
@@ -272,13 +315,21 @@ module.exports = {
             return res.send(response);
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     getList: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
             const Body = req.body;
             if (_.isEmpty(Body)) res.send({ message: "Invalid Query Data" })
+
+            connection = await mysql2.pool.getConnection();
 
             let page = Body.currentPage;
             let limit = Body.itemsPerPage;
@@ -290,8 +341,8 @@ module.exports = {
 
             let finalQuery = qry + skipQuery;
 
-            let [data] = await mysql2.pool.query(finalQuery);
-            let [count] = await mysql2.pool.query(qry);
+            let [data] = await connection.query(finalQuery);
+            let [count] = await connection.query(qry);
 
             response.message = "data fetch sucessfully"
             response.data = data
@@ -300,17 +351,24 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     getDataByID: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "" }
             const { ID } = req.body;
 
             if (!ID || ID === undefined) return res.send({ message: "Invalid ID Data" })
 
+            connection = await mysql2.pool.getConnection();
 
-            const [doesExist] = await mysql2.pool.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
+            const [doesExist] = await connection.query(`select Name, Mobile, Email, Role, ShopName, UserID, City, Status, CreatedOn from shahoptical where ID = ${ID}`)
 
             if (!doesExist.length) {
                 response.data = [];
@@ -324,18 +382,26 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     },
     searchByFeild: async (req, res, next) => {
+        let connection;
         try {
             const response = { data: null, success: true, message: "", count: 0 }
             const Body = req.body;
             if (_.isEmpty(Body)) return res.send({ message: "Invalid Query Data" })
             if (Body.searchQuery.trim() === "") return res.send({ message: "Invalid Query Data" })
 
+            connection = await mysql2.pool.getConnection();
+
             let qry = `select ID, Name, Mobile, Email, Role, UserID, ShopName, City, Status, CreatedOn from shahoptical where Name like '%${Body.searchQuery}%' OR Mobile like '%${Body.searchQuery}%' OR Email like '%${Body.searchQuery}%' OR City like '%${Body.searchQuery}%' OR ShopName like '%${Body.searchQuery}%'`
 
-            let [data] = await mysql2.pool.query(qry);
+            let [data] = await connection.query(qry);
 
             response.message = "data fetch sucessfully"
             response.data = data
@@ -344,6 +410,11 @@ module.exports = {
 
         } catch (err) {
             next(err)
+        } finally {
+            if (connection) {
+                connection.release(); // Always release the connection
+                //  connection.destroy();
+            }
         }
     }
 }

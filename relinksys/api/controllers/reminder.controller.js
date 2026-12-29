@@ -43,171 +43,171 @@ async function extractEmailsAsString(data) {
 module.exports = {
 
 
-// techtoguruExcelConvert : async (req, res) => {
+    // techtoguruExcelConvert : async (req, res) => {
 
-//     try {
+    //     try {
 
-//         const inputFile = path.join(__dirname,"../assest/s.xlsx");
-//         console.log(inputFile);
-        
-//         const workbook = new ExcelJS.Workbook();
-//         console.log("2");
-//         console.log(fs.existsSync(inputFile));   // true aana chahiye
-// console.log(fs.statSync(inputFile).size);
-//         await workbook.xlsx.readFile(inputFile);
-//         console.log(workbook.worksheets.length);
-//         console.log("1");
-//         const sheet = workbook.getWorksheet(1);
-//         console.log(sheet.name);
-// console.log(sheet.rowCount);
-// console.log(sheet.columnCount);
-//         let result = [];
+    //         const inputFile = path.join(__dirname,"../assest/s.xlsx");
+    //         console.log(inputFile);
 
-//         for (let i = 1; i <= sheet.rowCount; i++) {
+    //         const workbook = new ExcelJS.Workbook();
+    //         console.log("2");
+    //         console.log(fs.existsSync(inputFile));   // true aana chahiye
+    // console.log(fs.statSync(inputFile).size);
+    //         await workbook.xlsx.readFile(inputFile);
+    //         console.log(workbook.worksheets.length);
+    //         console.log("1");
+    //         const sheet = workbook.getWorksheet(1);
+    //         console.log(sheet.name);
+    // console.log(sheet.rowCount);
+    // console.log(sheet.columnCount);
+    //         let result = [];
 
-//             const row = sheet.getRow(i).values;
-//    console.log("Row :", i);
-//     console.log(row);
-//             const dvIndex = row.findIndex(x => x == "DV");
-//             console.log("DV Index :", dvIndex);
+    //         for (let i = 1; i <= sheet.rowCount; i++) {
 
-//             if (dvIndex == -1)
-//                 continue;
+    //             const row = sheet.getRow(i).values;
+    //    console.log("Row :", i);
+    //     console.log(row);
+    //             const dvIndex = row.findIndex(x => x == "DV");
+    //             console.log("DV Index :", dvIndex);
 
-//             let obj = {
+    //             if (dvIndex == -1)
+    //                 continue;
 
-//                 SystemID: result.length + 1,
+    //             let obj = {
 
-//                 REDPSPH: "",
-//                 REDPCYL: "",
-//                 REDPAxis: "",
-//                 REDPD: "",
+    //                 SystemID: result.length + 1,
 
-//                 LEDPSPH: "",
-//                 LEDPCYL: "",
-//                 LEDPAxis: "",
-//                 LEDPD: "",
+    //                 REDPSPH: "",
+    //                 REDPCYL: "",
+    //                 REDPAxis: "",
+    //                 REDPD: "",
 
-//                 RENPSPH: "",
-//                 RENPCYL: "",
-//                 RENPAxis: "",
-//                 RENPD: "",
+    //                 LEDPSPH: "",
+    //                 LEDPCYL: "",
+    //                 LEDPAxis: "",
+    //                 LEDPD: "",
 
-//                 LENPSPH: "",
-//                 LENPCYL: "",
-//                 LENPAxis: "",
-//                 LENPD: "",
+    //                 RENPSPH: "",
+    //                 RENPCYL: "",
+    //                 RENPAxis: "",
+    //                 RENPD: "",
 
-//                 R_Addition: "",
-//                 L_Addition: ""
+    //                 LENPSPH: "",
+    //                 LENPCYL: "",
+    //                 LENPAxis: "",
+    //                 LENPD: "",
 
-//             };
+    //                 R_Addition: "",
+    //                 L_Addition: ""
 
-//             //---------------- DV ----------------//
+    //             };
 
-//             obj.REDPSPH = row[dvIndex + 1] || "";
-//             obj.REDPCYL = row[dvIndex + 2] || "";
-//             obj.REDPAxis = row[dvIndex + 3] || "";
-//             obj.REDPD = row[dvIndex + 4] || "";
+    //             //---------------- DV ----------------//
 
-//             obj.LEDPSPH = row[dvIndex + 5] || "";
-//             obj.LEDPCYL = row[dvIndex + 6] || "";
-//             obj.LEDPAxis = row[dvIndex + 7] || "";
-//             obj.LEDPD = row[dvIndex + 8] || "";
+    //             obj.REDPSPH = row[dvIndex + 1] || "";
+    //             obj.REDPCYL = row[dvIndex + 2] || "";
+    //             obj.REDPAxis = row[dvIndex + 3] || "";
+    //             obj.REDPD = row[dvIndex + 4] || "";
 
-//             //---------------- NV ----------------//
+    //             obj.LEDPSPH = row[dvIndex + 5] || "";
+    //             obj.LEDPCYL = row[dvIndex + 6] || "";
+    //             obj.LEDPAxis = row[dvIndex + 7] || "";
+    //             obj.LEDPD = row[dvIndex + 8] || "";
 
-//             const nvRow = sheet.getRow(i + 1).values;
+    //             //---------------- NV ----------------//
 
-//             const nvIndex = nvRow.findIndex(x => x == "NV");
+    //             const nvRow = sheet.getRow(i + 1).values;
 
-//             if (nvIndex != -1) {
+    //             const nvIndex = nvRow.findIndex(x => x == "NV");
 
-//                 obj.RENPSPH = nvRow[nvIndex + 1] || "";
-//                 obj.RENPCYL = nvRow[nvIndex + 2] || "";
-//                 obj.RENPAxis = nvRow[nvIndex + 3] || "";
-//                 obj.RENPD = nvRow[nvIndex + 4] || "";
+    //             if (nvIndex != -1) {
 
-//                 obj.LENPSPH = nvRow[nvIndex + 5] || "";
-//                 obj.LENPCYL = nvRow[nvIndex + 6] || "";
-//                 obj.LENPAxis = nvRow[nvIndex + 7] || "";
-//                 obj.LENPD = nvRow[nvIndex + 8] || "";
+    //                 obj.RENPSPH = nvRow[nvIndex + 1] || "";
+    //                 obj.RENPCYL = nvRow[nvIndex + 2] || "";
+    //                 obj.RENPAxis = nvRow[nvIndex + 3] || "";
+    //                 obj.RENPD = nvRow[nvIndex + 4] || "";
 
-//             }
+    //                 obj.LENPSPH = nvRow[nvIndex + 5] || "";
+    //                 obj.LENPCYL = nvRow[nvIndex + 6] || "";
+    //                 obj.LENPAxis = nvRow[nvIndex + 7] || "";
+    //                 obj.LENPD = nvRow[nvIndex + 8] || "";
 
-//             //---------------- ADD ----------------//
+    //             }
 
-//             const addRow = sheet.getRow(i + 2).values;
+    //             //---------------- ADD ----------------//
 
-//             const addIndex = addRow.findIndex(x => x == "ADD");
+    //             const addRow = sheet.getRow(i + 2).values;
 
-//             if (addIndex != -1) {
+    //             const addIndex = addRow.findIndex(x => x == "ADD");
 
-//                 obj.R_Addition = addRow[addIndex + 1] || "";
-//                 obj.L_Addition = addRow[addIndex + 5] || "";
+    //             if (addIndex != -1) {
 
-//             }
+    //                 obj.R_Addition = addRow[addIndex + 1] || "";
+    //                 obj.L_Addition = addRow[addIndex + 5] || "";
 
-//             result.push(obj);
+    //             }
 
-//         }
+    //             result.push(obj);
 
-//         //---------------- CREATE OUTPUT ----------------//
+    //         }
 
-//         const output = new ExcelJS.Workbook();
+    //         //---------------- CREATE OUTPUT ----------------//
 
-//         const ws = output.addWorksheet("Prescription");
+    //         const output = new ExcelJS.Workbook();
 
-//         ws.columns = [
+    //         const ws = output.addWorksheet("Prescription");
 
-//             { header: "SystemID", key: "SystemID" },
+    //         ws.columns = [
 
-//             { header: "REDPSPH", key: "REDPSPH" },
-//             { header: "REDPCYL", key: "REDPCYL" },
-//             { header: "REDPAxis", key: "REDPAxis" },
-//             { header: "REDPD", key: "REDPD" },
+    //             { header: "SystemID", key: "SystemID" },
 
-//             { header: "LEDPSPH", key: "LEDPSPH" },
-//             { header: "LEDPCYL", key: "LEDPCYL" },
-//             { header: "LEDPAxis", key: "LEDPAxis" },
-//             { header: "LEDPD", key: "LEDPD" },
+    //             { header: "REDPSPH", key: "REDPSPH" },
+    //             { header: "REDPCYL", key: "REDPCYL" },
+    //             { header: "REDPAxis", key: "REDPAxis" },
+    //             { header: "REDPD", key: "REDPD" },
 
-//             { header: "RENPSPH", key: "RENPSPH" },
-//             { header: "RENPCYL", key: "RENPCYL" },
-//             { header: "RENPAxis", key: "RENPAxis" },
-//             { header: "RENPD", key: "RENPD" },
+    //             { header: "LEDPSPH", key: "LEDPSPH" },
+    //             { header: "LEDPCYL", key: "LEDPCYL" },
+    //             { header: "LEDPAxis", key: "LEDPAxis" },
+    //             { header: "LEDPD", key: "LEDPD" },
 
-//             { header: "LENPSPH", key: "LENPSPH" },
-//             { header: "LENPCYL", key: "LENPCYL" },
-//             { header: "LENPAxis", key: "LENPAxis" },
-//             { header: "LENPD", key: "LENPD" },
+    //             { header: "RENPSPH", key: "RENPSPH" },
+    //             { header: "RENPCYL", key: "RENPCYL" },
+    //             { header: "RENPAxis", key: "RENPAxis" },
+    //             { header: "RENPD", key: "RENPD" },
 
-//             { header: "R_Addition", key: "R_Addition" },
-//             { header: "L_Addition", key: "L_Addition" }
+    //             { header: "LENPSPH", key: "LENPSPH" },
+    //             { header: "LENPCYL", key: "LENPCYL" },
+    //             { header: "LENPAxis", key: "LENPAxis" },
+    //             { header: "LENPD", key: "LENPD" },
 
-//         ];
+    //             { header: "R_Addition", key: "R_Addition" },
+    //             { header: "L_Addition", key: "L_Addition" }
 
-//         ws.addRows(result);
-//         console.log(result);
-        
-//         const outputPath = path.join(
-//             __dirname,
-//             "../assest/Converted.xlsx"
-//         );
+    //         ];
 
-//         await output.xlsx.writeFile(outputPath);
+    //         ws.addRows(result);
+    //         console.log(result);
 
-//         return res.download(outputPath);
+    //         const outputPath = path.join(
+    //             __dirname,
+    //             "../assest/Converted.xlsx"
+    //         );
 
-//     } catch (err) {
+    //         await output.xlsx.writeFile(outputPath);
 
-//         console.log(err);
+    //         return res.download(outputPath);
 
-//         return res.status(500).json(err);
+    //     } catch (err) {
 
-//     }
+    //         console.log(err);
 
-// },
+    //         return res.status(500).json(err);
+
+    //     }
+
+    // },
 
     getBirthDayReminder: async (req, res, next) => {
         let connection;
@@ -2136,8 +2136,12 @@ async function getServiceMessageReminder(CompanyID, shopid, db) {
 // CRON Function
 
 const fetchCompanyExpiry = async () => {
+    let connection;
     try {
-        const [fetch] = await mysql2.pool.query(`SELECT Name, Email, EffectiveDate, CancellationDate FROM company WHERE status = 1 AND CancellationDate BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 5 DAY)`);
+
+        connection = await mysql2.pool.getConnection();
+
+        const [fetch] = await connection.query(`SELECT Name, Email, EffectiveDate, CancellationDate FROM company WHERE status = 1 AND CancellationDate BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 5 DAY)`);
 
         console.log(JSON.stringify(fetch));
         console.log(fetch.length);
@@ -2222,13 +2226,22 @@ const fetchCompanyExpiry = async () => {
 
     } catch (error) {
         console.log(error);
+    } finally {
+        if (connection) {
+            connection.release(); // Always release the connection
+            //  connection.destroy();
+        }
     }
 }
 
 const auto_mail = async () => {
     let connection;
+    let DB;
     try {
-        const [company] = await mysql2.pool.query(`select ID, Name from company where status = 1 and EmailMsg = "true"`);
+
+        DB = await mysql2.pool.getConnection();
+
+        const [company] = await DB.query(`select ID, Name from company where status = 1 and EmailMsg = "true"`);
 
         let date = moment(new Date()).format("MM-DD")
         let service_date = moment(new Date()).format("YYYY-MM-DD")
@@ -2364,6 +2377,9 @@ const auto_mail = async () => {
         if (connection) {
             connection.release(); // Always release the connection
             //  connection.destroy();
+        }
+        if (DB) {
+            DB.release();
         }
     }
 }
@@ -2816,8 +2832,12 @@ async function getCashcollectionreport(Company, Shop) {
 
 const sendReport = async () => {
     let connection;
+    let DB;
     try {
-        const [company] = await mysql2.pool.query(`select ID, Name from company where status = 1 and EmailMsg = "true"`);
+
+        DB = await mysql2.pool.getConnection();
+
+        const [company] = await DB.query(`select ID, Name from company where status = 1 and EmailMsg = "true"`);
 
         if (company.length) {
             for (let c of company) {
@@ -3164,6 +3184,9 @@ const sendReport = async () => {
             connection.release(); // Always release the connection
             //  connection.destroy();
         }
+        if (DB) {
+            DB.release();
+        }
     }
 }
 
@@ -3172,8 +3195,13 @@ const sendReport = async () => {
 
 const auto_wpmsg = async () => {
     let connection;
+    let DB;
     try {
-        const [company] = await mysql2.pool.query(`select ID, Name from company where status = 1 and ID = 84 and WhatsappMsg = "true"`);
+
+        DB = await mysql2.pool.getConnection();
+
+
+        const [company] = await DB.query(`select ID, Name from company where status = 1 and ID = 84 and WhatsappMsg = "true"`);
 
         let date = moment(new Date()).format("MM-DD")
         let service_date = moment(new Date()).format("YYYY-MM-DD")
@@ -3312,6 +3340,9 @@ const auto_wpmsg = async () => {
         if (connection) {
             connection.release(); // Always release the connection
             //  connection.destroy();
+        }
+        if (DB) {
+            DB.release();
         }
     }
 }
