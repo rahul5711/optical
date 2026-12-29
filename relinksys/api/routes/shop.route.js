@@ -1,7 +1,6 @@
 const express = require('express')
 const router = express.Router()
 const Controller = require('../controllers/shop.controller')
-// const Controller2 = require('../controllers/wp.controller')
 const { verifyAccessTokenAdmin } = require('../helpers/jwt_helper');
 const { dbConnection } = require('../helpers/helper_function')
 
@@ -52,11 +51,6 @@ router.post('/updateUserShop', verifyAccessTokenAdmin, dbConnection, Controller.
 
 router.post('/searchByFeild', verifyAccessTokenAdmin, dbConnection, Controller.searchByFeild)
 
-// router.post('/start-session', Controller2.startSession);
-// router.get('/get-qr', Controller2.getQR);
-// router.get('/status', Controller2.status);
-// router.post('/send-message', Controller2.sendMessage);
-// router.post('/send-pdf', Controller2.sendPDF);
 
 
 // update whatsapp config
