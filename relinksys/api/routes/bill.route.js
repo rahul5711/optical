@@ -4,82 +4,59 @@ const Controller = require('../controllers/bill.controller')
 const { verifyAccessTokenAdmin } = require('../helpers/jwt_helper');
 const { shopID, dbConnection } = require('../helpers/helper_function')
 const moment = require("moment");
-// const mysql2 = require('../database')
-// const dbConfig = require('../helpers/db_config');
 
 const checkCron = async (req, res, next) => {
+  try {
+    const currentTime = req.headers.currenttime;
+    const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
+    const shopid = await shopID(req.headers) || 0;
+    // const db = await dbConfig.dbByCompanyID(CompanyID);
+    const db = req.db;
+    if (db.success === false) {
+      return res.status(200).json(db);
+    }
 
-  const currentTime = req.headers.currenttime;
-  const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
-  const shopid = await shopID(req.headers) || 0;
-  // const db = await dbConfig.dbByCompanyID(CompanyID);
-  const db = req.db;
-  if (db.success === false) {
-    return res.status(200).json(db);
+    let date = moment(currentTime).format("YYYY-MM-DD");
+
+    const [fetch_company_wise] = await db.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = 0`)
+
+    if (!fetch_company_wise.length) {
+      return res.status(200).send({
+        success: false, message: `Hello, We are facing some technical issues with your license. Don't use software please contact the OPTICALGURU Team. (Cron) Thankyou`
+      })
+    }
+
+    const [fetch_shop_wise] = await db.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = ${shopid}`)
+
+    if (!fetch_shop_wise.length) {
+      return res.status(200).send({
+        success: false, message: `Hello, We are facing some technical issues with your license. Don't use software please contact the OPTICALGURU Team. Thankyou`
+      })
+    }
+
+    next();
+  } catch (error) {
+    console.error("checkCron Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong"
+    });
   }
-  if (db.success === false) {
-    return res.status(200).json(db);
-  }
 
-  let date = moment(currentTime).format("YYYY-MM-DD");
 
-  const [fetch_company_wise] = await db.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = 0`)
-
-  if (!fetch_company_wise.length) {
-    return res.status(200).send({
-      success: false, message: `Hello,
-        We are facing some technical issues with your license. Don't use software please contact the OPTICALGURU Team.
-        (Cron)
-        Thankyou`})
-  }
-
-  const [fetch_shop_wise] = await db.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = ${shopid}`)
-
-  if (!fetch_shop_wise.length) {
-    return res.status(200).send({
-      success: false, message: `Hello,
-        We are facing some technical issues with your license. Don't use software please contact the OPTICALGURU Team.
-
-        Thankyou`})
-  }
-
-  next();
 }
-// let dbCache = {}; // Cache for storing database instances
-
-// const dbConnection = async (req, res, next) => {
-//     const CompanyID = req.user?.CompanyID || 0;
-
-//     // Check if the database instance is already cached
-//     if (dbCache[CompanyID]) {
-//         req.db = dbCache[CompanyID];
-//         return next();
-//     }
-
-//     // Fetch database connection
-//     const db = await dbConfig.dbByCompanyID(CompanyID);
-
-//     if (db.success === false) {
-//         return res.status(200).json(db);
-//     }
-
-//     // Store in cache
-//     dbCache[CompanyID] = db;
-//     req.db = db;
-
-//     next();
-// };
 
 
 const txMiddleware = async (req, res, next) => {
   let conn;
-  let done = false;                       // single‑shot flag
+  let done = false;
 
   const end = async (isError = false) => {
-    if (done) return;                     // ⬅︎ guard
+    if (done) return;
     done = true;
 
     if (!conn) return;
+
     try {
       if (isError || res.statusCode >= 400) {
         await conn.rollback();
@@ -87,26 +64,32 @@ const txMiddleware = async (req, res, next) => {
         await conn.commit();
       }
     } catch (e) {
-      console.error('commit/rollback failed:', e);
+      console.error("Transaction commit/rollback failed:", e);
     } finally {
       conn.release();
-      conn.destroy();
       conn = null;
     }
   };
 
   try {
     conn = await req.db.getConnection();
+
     await conn.beginTransaction();
+
     req.conn = conn;
 
-    // run end() once, no matter which event fires first
-    res.once('finish', () => end(false));
-    res.once('close', () => end(true));
+    res.once("finish", () => {
+      end(false);
+    });
+
+    res.once("close", () => {
+      end(!res.writableFinished);
+    });
 
     next();
+
   } catch (err) {
-    await end(true);                      // rolls back if conn exists
+    await end(true);
     next(err);
   }
 };
