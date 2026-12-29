@@ -13,7 +13,7 @@ module.exports = {
       const secret = process.env.ACCESS_TOKEN_SECRET
       const options = {
         expiresIn: '1d',
-        issuer: 'pickurpage.com',
+        issuer: 'relinksys.com',
         audience: userId,
       }
       JWT.sign(payload, secret, options, (err, token) => {
@@ -73,7 +73,7 @@ module.exports = {
       db = await mysql2.pool.getConnection();
 
       // Fetch user from MySQL
-      const [user] = await mysql2.pool.query(`select * from user where ID = ${payload.aud}`)
+      const [user] = await db.query(`select * from user where ID = ${payload.aud}`)
 
       if (!user[0]) return next(createError.Unauthorized('User not found'));
 
@@ -101,7 +101,7 @@ module.exports = {
       const secret = process.env.REFRESH_TOKEN_SECRET
       const options = {
         expiresIn: '1y',
-        issuer: 'pickurpage.com',
+        issuer: 'relinksys.com',
         audience: userId,
       }
       JWT.sign(payload, secret, options, (err, token) => {
