@@ -1,18 +1,8 @@
 const createError = require('http-errors')
-const _ = require("lodash")
-const { now } = require('lodash')
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
 const { shopID, discountAmount, gstAmount, generateUniqueBarcode, doesExistProduct, generateBarcode, update_c_report_setting, update_c_report, amt_update_c_report } = require('../helpers/helper_function')
-const { Idd } = require('../helpers/helper_function')
-
-var multer = require("multer")
-var path = require("path")
-var fs = require("fs")
 var xlsx = require('node-xlsx')
-const mysql2 = require('../database');
-const dbConfig = require('../helpers/db_config');
-const { count } = require('console');
 
 module.exports = {
     saveFileRecord: async (req, res, next) => {

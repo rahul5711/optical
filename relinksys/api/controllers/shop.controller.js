@@ -1,10 +1,7 @@
-const createError = require('http-errors')
 const _ = require("lodash")
-const { now } = require('lodash')
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
 const mysql2 = require('../database')
-const dbConfig = require('../helpers/db_config');
 var moment = require("moment");
 const { generateShopSequence, shopID } = require('../helpers/helper_function')
 const axios = require("axios");

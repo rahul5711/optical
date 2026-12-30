@@ -1,10 +1,7 @@
-const createError = require('http-errors')
 const _ = require("lodash")
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
 const _Query = require('../helpers/queryBuilder')
-const mysql2 = require('../database')
-const dbConfig = require('../helpers/db_config');
 module.exports = {
     save: async (req, res, next) => {
         let connection;

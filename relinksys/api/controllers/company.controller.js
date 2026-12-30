@@ -1,4 +1,3 @@
-const createError = require('http-errors')
 const pass_init = require('../helpers/generate_password')
 const _ = require("lodash")
 const bcrypt = require('bcrypt')

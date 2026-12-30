@@ -1,4 +1,3 @@
-const createError = require('http-errors')
 const _ = require("lodash")
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
@@ -9,10 +8,8 @@ const axios = require('axios').default;
 const Joi = require('joi');
 var moment = require("moment");
 const ExcelJS = require('exceljs');
-const { log } = require('winston');
 const Mail = require('../services/mail');
 const Jimp = require('jimp');
-const QRCode = require('qrcode-reader');
 const jsQR = require("jsqr");
 
 

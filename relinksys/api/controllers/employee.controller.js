@@ -1,4 +1,3 @@
-const createError = require('http-errors')
 const _ = require("lodash")
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;

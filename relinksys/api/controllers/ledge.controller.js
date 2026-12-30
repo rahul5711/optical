@@ -1,19 +1,7 @@
-const createError = require('http-errors')
-// const mysql = require('../newdb')
-const chalk = require('chalk');
-const connected = chalk.bold.cyan;
-const _ = require("lodash")
 let ejs = require("ejs");
 let path = require("path");
-let pdf = require("html-pdf");
-var TinyURL = require('tinyurl');
 var moment = require("moment");
-const clientConfig = require("../helpers/constants");
-// const mysql2 = require('../database');
-// const dbConfig = require('../helpers/db_config');
 const puppeteer = require('puppeteer');
-// const { log } = require('winston');
-// const { json } = require('express');
 
 
 function formatBillMasterIDs(fetchInvoice) {

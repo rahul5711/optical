@@ -1,17 +1,9 @@
-const createError = require('http-errors')
-const _ = require("lodash")
-const { now } = require('lodash')
-const chalk = require('chalk');
-const connected = chalk.bold.cyan;
 const mysql2 = require('../database')
 const dbConfig = require('../helpers/db_config');
 var moment = require("moment");
 const { shopID } = require('../helpers/helper_function')
 const Mail = require('../services/mail');
-const cron = require('node-cron');
 const ExcelJS = require('exceljs');
-var path = require("path")
-var fs = require("fs")
 const axios = require('axios');
 const clientConfig = require("../helpers/constants");
 

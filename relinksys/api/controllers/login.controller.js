@@ -1,15 +1,9 @@
-const createError = require('http-errors')
 const pass_init = require('../helpers/generate_password')
 const {
     signAccessTokenAdmin,
     signRefreshTokenAdmin,
-    verifyRefreshTokenAdmin,
 } = require('../helpers/jwt_helper')
 const _ = require("lodash")
-const bcrypt = require('bcrypt')
-const { now } = require('lodash')
-const chalk = require('chalk');
-const connected = chalk.bold.cyan;
 var moment = require("moment-timezone");
 const mysql2 = require('../database')
 const dbConfig = require('../helpers/db_config');

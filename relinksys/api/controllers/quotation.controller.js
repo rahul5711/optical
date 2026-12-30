@@ -1,17 +1,8 @@
-const createError = require('http-errors')
 const _ = require("lodash")
-const { generateBarcode, generateUniqueBarcode, doesExistProduct, shopID, gstDetail, gstDetailQuotation, doesExistProduct2, update_c_report_setting, update_c_report, amt_update_c_report, getTotalAmountByBarcode } = require('../helpers/helper_function')
+const { generateUniqueBarcode, shopID, gstDetailQuotation } = require('../helpers/helper_function')
 const { now } = require('lodash')
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
-let ejs = require("ejs");
-let path = require("path");
-let pdf = require("html-pdf");
-var TinyURL = require('tinyurl');
-const clientConfig = require("../helpers/constants");
-const { log } = require('console')
-const mysql2 = require('../database')
-const dbConfig = require('../helpers/db_config');
 
 module.exports = {
     create: async (req, res, next) => {

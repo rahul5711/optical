@@ -1,11 +1,7 @@
-const createError = require('http-errors')
 const _ = require("lodash")
-const { now } = require('lodash')
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
 const { shopID, update_pettycash_report, reward_master, generateInvoiceNoForService } = require('../helpers/helper_function')
-const mysql2 = require('../database')
-const dbConfig = require('../helpers/db_config');
 const { generateInvoiceNo, gstDetailBill } = require('../helpers/helper_function');
 
 module.exports = {
