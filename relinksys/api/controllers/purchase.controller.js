@@ -1748,6 +1748,7 @@ return res.json(updateUrl);
 
     AllPrintBarcode: async (req, res, next) => {
         let connection;
+        let browser;
         try {
             const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
             // const db = await dbConfig.dbByCompanyID(CompanyID);
