@@ -3975,6 +3975,10 @@ module.exports = {
 
             browser = await puppeteer.launch({
                 headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
@@ -4207,6 +4211,10 @@ module.exports = {
 
             browser = await puppeteer.launch({
                 headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
@@ -4350,6 +4358,10 @@ module.exports = {
 
             browser = await puppeteer.launch({
                 headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
@@ -6692,7 +6704,11 @@ module.exports = {
             );
 
             browser = await puppeteer.launch({
-                headless: true,
+                headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
@@ -7204,6 +7220,10 @@ module.exports = {
 
             browser = await puppeteer.launch({
                 headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
@@ -12682,6 +12702,10 @@ module.exports = {
 
             browser = await puppeteer.launch({
                 headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
@@ -14658,6 +14682,10 @@ module.exports = {
             // Puppeteer launch
             browser = await puppeteer.launch({
                 headless: 'new',
+                // Prevent Puppeteer from registering process signal listeners
+                handleSIGTERM: false,
+                handleSIGINT: false,
+                handleSIGHUP: false,
                 args: [
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
