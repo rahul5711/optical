@@ -1,7 +1,7 @@
 const _ = require("lodash")
 const chalk = require('chalk');
 const connected = chalk.bold.cyan;
-const {shopID } = require('../helpers/helper_function')
+const { shopID } = require('../helpers/helper_function')
 module.exports = {
     save: async (req, res, next) => {
         let connection;
@@ -417,6 +417,10 @@ module.exports = {
         } catch (error) {
             console.log(error);
             next(error)
+        } finally {
+            if (connection) {
+                connection.release();
+            }
         }
     },
 
@@ -464,6 +468,10 @@ module.exports = {
         } catch (error) {
             console.log(error);
             next(error)
+        } finally {
+            if (connection) {
+                connection.release();
+            }
         }
     }
 }
