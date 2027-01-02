@@ -9,6 +9,7 @@ const { dbConnection } = require('../helpers/helper_function')
 
 
 const checkCron = async (req, res, next) => {
+    let connection;
     try {
         const currentTime = req.headers.currenttime;
         const CompanyID = req.user.CompanyID ? req.user.CompanyID : 0;
@@ -20,9 +21,11 @@ const checkCron = async (req, res, next) => {
             return res.status(200).json(db);
         }
 
+        connection = await db.getConnection();
+
         let date = moment(currentTime).format("YYYY-MM-DD");
 
-        const [fetch_company_wise] = await db.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = 0`)
+        const [fetch_company_wise] = await connection.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = 0`)
 
         if (!fetch_company_wise.length) {
             return res.status(200).send({
@@ -30,7 +33,7 @@ const checkCron = async (req, res, next) => {
             })
         }
 
-        const [fetch_shop_wise] = await db.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = ${shopid}`)
+        const [fetch_shop_wise] = await connection.query(`select * from creport where Date = '${date}' and CompanyID = ${CompanyID} and ShopID = ${shopid}`)
 
         if (!fetch_shop_wise.length) {
             return res.status(200).send({ success: false, message: `Hello, We are facing some technical issues with your license. Don't use software please contact the OPTICALGURU Team. Thankyou` })
@@ -43,6 +46,10 @@ const checkCron = async (req, res, next) => {
             success: false,
             message: "Something went wrong"
         });
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 }
 

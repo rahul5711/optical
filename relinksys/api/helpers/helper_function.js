@@ -1,4 +1,4 @@
-const getConnection = require('./db')
+// const getConnection = require('./db')
 const moment = require("moment");
 const { now } = require('lodash')
 const chalk = require('chalk');
@@ -8,7 +8,7 @@ const dbConfig = require('./db_config');
 
 let dbCache = {}; // Cache for storing database instances
 
-async function dbConnection(CompanyID) {
+async function dbConnectionOldCode(CompanyID) {
   // Check if the database instance is already cached
   if (dbCache[CompanyID]) {
     return dbCache[CompanyID];
@@ -22,6 +22,23 @@ async function dbConnection(CompanyID) {
   }
   // Store in cache
   dbCache[CompanyID] = db;
+  return db;
+}
+
+async function dbConnection(CompanyID) {
+
+  if (!CompanyID) {
+    throw new Error('CompanyID is required');
+  }
+
+  const db = await dbConfig.dbByCompanyID(CompanyID);
+
+  if (!db || db.success === false) {
+    throw new Error(
+      db?.message || 'Company database connection failed'
+    );
+  }
+
   return db;
 }
 
